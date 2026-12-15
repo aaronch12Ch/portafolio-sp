@@ -3,13 +3,13 @@ import { getToken } from "./auth"
 const API_BASE_URL = "https://portafolio-1-q45o.onrender.com/api"
 
 export interface Proyecto {
-  idProyecto?: number
+  idProyecto: number
   nombreProyecto: string
   descripcionProyecto: string
   urlImagen: string
   url: string
   disponibleProyecto?: boolean
-  s3VideoKey?: string | null 
+  s3VideoKey?: string | null
 }
 
 export interface CreateProyectoDto {
