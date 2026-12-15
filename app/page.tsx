@@ -10,18 +10,6 @@ import { Phone, Mails, Linkedin, Users, GitBranch, Rocket, FileText } from "luci
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
 
-export default function HomePage() {
-  const [proyectos, setProyectos] = useState<Proyecto[]>([])
-
-  useEffect(() => {
-    async function fetchProyectos() {
-      try {
-        const response = await fetch("https://portafolio-1-q45o.onrender.com/api/proyectos/todos")
-        if (response.ok) setProyectos(await response.json())
-      } catch (e) { console.error(e) }
-    }
-    fetchProyectos()
-  }, [])
 const colaboracion = [
   {
     icon: Users,
@@ -40,6 +28,20 @@ const colaboracion = [
     texto: "Documentación técnica clara para transferir conocimiento al equipo.",
   },
 ]
+
+export default function HomePage() {
+  const [proyectos, setProyectos] = useState<Proyecto[]>([])
+
+  useEffect(() => {
+    async function fetchProyectos() {
+      try {
+        const response = await fetch("https://portafolio-1-q45o.onrender.com/api/proyectos/todos")
+        if (response.ok) setProyectos(await response.json())
+      } catch (e) { console.error(e) }
+    }
+    fetchProyectos()
+  }, [])
+
 
   return (
     <main className="h-screen overflow-y-auto overflow-x-hidden snap-y snap-mandatory scroll-smooth bg-background">
@@ -60,10 +62,10 @@ const colaboracion = [
             </div>
 
             <motion.div initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} className="relative z-10">
-              <h1 className="text-4xl sm:text-6xl font-bold mb-4 leading-none">Backend y <br /> DBA.</h1>
+              <h1 className="text-4xl sm:text-6xl font-bold mb-4 leading-none">Desarrollador <br /> Fullstack.</h1>
               <p className="text-lg opacity-90 mb-8 max-w-md">Ingeniero en Sistemas Computacionales.
                 <br/>
-                Apasionado en Backend.
+                Angular · .NET · Spring Boot · SQL Server
                 </p>
               <div className="flex flex-col sm:flex-row items-center gap-8">
                 <div className="w-full sm:w-1/2 space-y-2 text-center sm:text-left">
@@ -86,7 +88,7 @@ const colaboracion = [
               initial={{scale:0.8, opacity:0}} whileInView={{scale:1, opacity:1}}
               className="w-56 h-56 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] relative z-10"
             >
-              <img src="https://portafoliovideo.s3.us-east-1.amazonaws.com/videos/perfil.jpg" alt="Perfil" className="w-full h-full object-cover rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition-all duration-500" />
+              <img src="https://portafoliovideo.s3.us-east-1.amazonaws.com/videos/perfil.jpg" alt="Aarón Córdova Hernández" className="w-full h-full object-cover rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition-all duration-500" />
             </motion.div>
           </div>
         </div>
@@ -96,11 +98,11 @@ const colaboracion = [
       <section id="habilidades" className="min-h-screen lg:h-screen w-full snap-start snap-always bg-background flex items-center py-20">
         <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 lg:gap-24">
           <motion.div initial={{opacity:0, x:-30}} whileInView={{opacity:1, x:0}} className="space-y-4">
-            <h2 className="text-4xl sm:text-6xl font-black text-primary italic">DESIGN</h2>
+            <h2 className="text-4xl sm:text-6xl font-black text-primary italic">Frontend</h2>
             <p className="text-muted-foreground text-lg">Diseño interfaces que no solo se ven bien, sino que resuelven problemas reales de usuarios.</p>
           </motion.div>
           <motion.div initial={{opacity:0, x:30}} whileInView={{opacity:1, x:0}} className="space-y-4">
-            <h2 className="text-4xl sm:text-6xl font-black text-primary italic">ENGINEERING</h2>
+            <h2 className="text-4xl sm:text-6xl font-black text-primary italic">Backend</h2>
             <p className="text-muted-foreground text-lg">Código eficiente, escalable y mantenible usando el stack más moderno del mercado.</p>
           </motion.div>
         </div>
@@ -117,7 +119,11 @@ const colaboracion = [
           >
             MIS PROYECTOS
           </motion.h2>
-          <div className="w-full">{proyectos.length > 0 && <ProjectCarousel proyectos={proyectos} />}</div>
+          <div className="w-full">{proyectos.length > 0
+          ? <ProjectCarousel proyectos={proyectos} />
+          : <p className="opacity-70">Cargando proyectos...</p>
+          }
+        </div>
         </div>
       </section>
 
@@ -127,7 +133,7 @@ const colaboracion = [
           <div className="container px-6 mx-auto grid md:grid-cols-2 gap-16">
             <motion.div initial={{y:30, opacity:0}} whileInView={{y:0, opacity:1}}>
               <h2 className="text-3xl font-bold text-primary mb-4">Construyo & Diseño</h2>
-              <p className="text-muted-foreground mb-6">Disponible para proyectos freelance y colaboraciones open source.</p>
+              <p className="text-muted-foreground mb-6">Abierto a nuevas oportunidades como desarrollador Fullstack.</p>
               <ol className="flex flex-col gap-4 text-primary font-bold transition-all">
                 <li className="flex items-center gap-3 hover:translate-x-2 transition-transform">
                   <Phone className="w-5 h-5" /> 
