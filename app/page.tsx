@@ -118,7 +118,7 @@ export default function HomePage() {
                 
                 <li className="flex items-center gap-3 hover:translate-x-2 transition-transform">
                   <Mails className="w-5 h-5" /> 
-                  <span className="break-all">aron2014123456@gmail.com</span>
+                  <span className="break-all">cordovah.aaron@gmail.com</span>
                 </li>
                 
                 <li className="flex items-center gap-3 hover:translate-x-2 transition-transform">
