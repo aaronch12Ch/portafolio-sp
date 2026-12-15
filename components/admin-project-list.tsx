@@ -21,9 +21,10 @@ interface AdminProjectListProps {
   proyectos: Proyecto[]
   onEdit: (proyecto: Proyecto) => void
   onDelete: (id: number) => Promise<void>
+  onDeleteVideo: (id: number) => Promise<void>
 }
 
-export function AdminProjectList({ proyectos, onEdit, onDelete }: AdminProjectListProps) {
+export function AdminProjectList({ proyectos, onEdit, onDelete, onDeleteVideo }: AdminProjectListProps) {
   const [deleteId, setDeleteId] = useState<number | null>(null)
   const [deleting, setDeleting] = useState(false)
 
