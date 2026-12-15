@@ -6,7 +6,7 @@ import { AutoLogout } from "@/components/auto-logout"
 import { ProjectCarousel } from "@/components/project-carousel"
 import { WelcomeScreen } from "@/components/welcome-screen"
 import type { Proyecto } from "@/lib/api"
-import { Phone,Mails,Linkedin} from "lucide-react"
+import { Phone, Mails, Linkedin, Users, GitBranch, Rocket, FileText } from "lucide-react"
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
 
@@ -22,6 +22,24 @@ export default function HomePage() {
     }
     fetchProyectos()
   }, [])
+const colaboracion = [
+  {
+    icon: Users,
+    texto: "Planeación técnica de sprints bajo SCRUM en Grupo Financiero Inbursa.",
+  },
+  {
+    icon: GitBranch,
+    texto: "Coordinación de dependencias con otros equipos para el login de varias apps automotrices, cubriendo flujos principales, alternos y de excepción.",
+  },
+  {
+    icon: Rocket,
+    texto: "Versionado y despliegues en DEV, QA y Master siguiendo normativas internas del banco.",
+  },
+  {
+    icon: FileText,
+    texto: "Documentación técnica clara para transferir conocimiento al equipo.",
+  },
+]
 
   return (
     <main className="h-screen overflow-y-auto overflow-x-hidden snap-y snap-mandatory scroll-smooth bg-background">
@@ -130,10 +148,34 @@ export default function HomePage() {
               </ol>
               
             </motion.div>
-            <motion.div initial={{y:30, opacity:0}} whileInView={{y:0, opacity:1}} transition={{delay:0.2}}>
-              <h2 className="text-3xl font-bold text-primary mb-4">Liderazgo Técnico</h2>
-              <p className="text-muted-foreground">Enfocado en apoyar equipos y dar soluciones eficientes a problemas complejos.</p>
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <h2 className="text-3xl font-bold text-primary mb-4">Cómo trabajo en equipo</h2>
+              <p className="text-muted-foreground mb-6">
+                Responsable de mis funcionalidades de punta a punta, desde la planeación hasta el despliegue.
+              </p>
+
+              <ul className="flex flex-col gap-4">
+                {colaboracion.map(({ icon: Icon, texto }, i) => (
+                  <motion.li
+                    key={i}
+                    initial={{ opacity: 0, x: 20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + i * 0.1 }}
+                    className="flex items-start gap-3 hover:translate-x-2 transition-transform"
+                  >
+                    <Icon className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
+                    <span className="text-muted-foreground">{texto}</span>
+                  </motion.li>
+                ))}
+              </ul>
             </motion.div>
+
           </div>
         </div>
         <footer className="py-10 border-t text-center text-sm text-muted-foreground">
