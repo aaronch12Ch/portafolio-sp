@@ -1,201 +1,126 @@
-"use client"
-
-import { Navbar } from "@/components/navbar"
-import TechSphere from "@/components/tech-sphere"
+import Link from "next/link"
 import { AutoLogout } from "@/components/auto-logout"
-import { ProjectCarousel } from "@/components/project-carousel"
-import { WelcomeScreen } from "@/components/welcome-screen"
-import { getProyectosPublicos, type Proyecto } from "@/lib/api"
-import { Phone, Mails, Linkedin, Users, GitBranch, Rocket, FileText } from "lucide-react"
-import { motion } from "framer-motion"
-import { useEffect, useState } from "react"
+import { Trabajo } from "@/components/trabajo"
+import { Button } from "@/components/ui/button"
+
+const CORREO = "cordovah.aaron@gmail.com"
 
 const colaboracion = [
   {
-    icon: Users,
+    titulo: "Planeación",
     texto: "Planeación técnica de sprints bajo SCRUM en Grupo Financiero Inbursa.",
   },
   {
-    icon: GitBranch,
-    texto: "Coordinación de dependencias con otros equipos para el login de varias apps automotrices, cubriendo flujos principales, alternos y de excepción.",
+    titulo: "Coordinación",
+    texto:
+      "Coordinación de dependencias con otros equipos para el login de varias apps automotrices, cubriendo flujos principales, alternos y de excepción.",
   },
   {
-    icon: Rocket,
+    titulo: "Despliegue",
     texto: "Versionado y despliegues en DEV, QA y Master siguiendo normativas internas del banco.",
   },
   {
-    icon: FileText,
+    titulo: "Documentación",
     texto: "Documentación técnica clara para transferir conocimiento al equipo.",
   },
 ]
 
 export default function HomePage() {
-  const [proyectos, setProyectos] = useState<Proyecto[]>([])
-  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando")
-
-  useEffect(() => {
-    async function fetchProyectos() {
-      try {
-        setProyectos(await getProyectosPublicos())
-        setEstado("listo")
-      } catch (e) {
-        console.error(e)
-        setEstado("error")
-      }
-    }
-    fetchProyectos()
-  }, [])
-
-
   return (
-    <main className="h-screen overflow-y-auto overflow-x-hidden snap-y snap-mandatory scroll-smooth bg-background">
-      <WelcomeScreen />
+    <>
       <AutoLogout />
-      <Navbar />
 
-      {/* SECCIÓN 1: INICIO */}
-      <section id="inicio" className="min-h-screen lg:h-screen w-full snap-start snap-always shrink-0 pt-16 lg:pt-0">
-        <div className="grid lg:grid-cols-2 h-full">
-          <div className="bg-primary text-primary-foreground px-6 sm:px-12 lg:px-20 py-12 flex flex-col justify-center relative overflow-hidden">
-            {/* Decorativos Originales */}
-            <div className="absolute top-20 right-10 w-16 h-16 border-2 border-primary-foreground/20 rounded-lg rotate-12 animate-float" />
-            <div className="absolute bottom-10 left-10 opacity-30 lg:opacity-100">
-               <div className="grid grid-cols-3 gap-1">
-                 {[...Array(9)].map((_, i) => <div key={i} className="w-2 h-2 bg-primary-foreground/40 rounded-full" />)}
-               </div>
-            </div>
-
-            <motion.div initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} className="relative z-10">
-              <h1 className="text-4xl sm:text-6xl font-bold mb-4 leading-none">Desarrollador <br /> Fullstack.</h1>
-              <p className="text-lg opacity-90 mb-8 max-w-md">Ingeniero en Sistemas Computacionales.
-                <br/>
-                Angular · .NET · Spring Boot · SQL Server
-                </p>
-              <div className="flex flex-col sm:flex-row items-center gap-8">
-                <div className="w-full sm:w-1/2 space-y-2 text-center sm:text-left">
-                  <h3 className="font-bold text-accent">Sistemas Escalables</h3>
-                  <p className="text-sm opacity-80">Tecnologías utilizadas:</p>
-                </div>
-                <div className="w-70 h-70 lg:w-90 lg:h-90">
-                  <TechSphere />
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          <div className="bg-accent flex items-center justify-center p-10 relative overflow-hidden">
-            {/* Decoraciones del lado derecho */}
-            <div className="absolute top-10 right-10 flex flex-col gap-2 animate-pulse">
-               {[...Array(5)].map((_, i) => <div key={i} className="w-2 h-2 bg-accent-foreground/30 rounded-full" />)}
-            </div>
-            <motion.div 
-              initial={{scale:0.8, opacity:0}} whileInView={{scale:1, opacity:1}}
-              className="w-56 h-56 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] relative z-10"
-            >
-              <img src="https://portafoliovideo.s3.us-east-1.amazonaws.com/videos/perfil.jpg" alt="Aarón Córdova Hernández" className="w-full h-full object-cover rounded-3xl shadow-2xl grayscale hover:grayscale-0 transition-all duration-500" />
-            </motion.div>
-          </div>
+      <header className="sticky top-0 z-40 border-b bg-background">
+        <div className="contenedor flex h-16 items-center justify-between gap-4">
+          <Link href="/" className="font-semibold text-lg whitespace-nowrap">
+            Aarón Córdova
+          </Link>
+          <nav aria-label="Principal" className="flex gap-5 sm:gap-8">
+            <a href="#proyectos" className="py-2 hover:text-primary">Proyectos</a>
+            <a href="#tecnologias" className="hidden sm:block py-2 hover:text-primary">Tecnologías</a>
+            <a href="#equipo" className="hidden sm:block py-2 hover:text-primary">En equipo</a>
+            <a href="#contacto" className="py-2 hover:text-primary">Contacto</a>
+          </nav>
         </div>
-      </section>
+      </header>
 
-      {/* SECCIÓN 2: DESIGN & ENGINEERING */}
-      <section id="habilidades" className="min-h-screen lg:h-screen w-full snap-start snap-always bg-background flex items-center py-20">
-        <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 lg:gap-24">
-          <motion.div initial={{opacity:0, x:-30}} whileInView={{opacity:1, x:0}} className="space-y-4">
-            <h2 className="text-4xl sm:text-6xl font-black text-primary italic">Frontend</h2>
-            <p className="text-muted-foreground text-lg">Diseño interfaces que no solo se ven bien, sino que resuelven problemas reales de usuarios.</p>
-          </motion.div>
-          <motion.div initial={{opacity:0, x:30}} whileInView={{opacity:1, x:0}} className="space-y-4">
-            <h2 className="text-4xl sm:text-6xl font-black text-primary italic">Backend</h2>
-            <p className="text-muted-foreground text-lg">Código eficiente, escalable y mantenible usando el stack más moderno del mercado.</p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* SECCIÓN 3: PROYECTOS */}
-      <section id="proyectos" className="min-h-screen lg:h-screen w-full snap-start snap-always bg-primary text-primary-foreground flex items-center py-14 overflow-hidden">
-        <div className="container px-6 mx-auto">
-          <motion.h2 
-            initial={{ opacity: 0 }} 
-            whileInView={{ opacity: 1 }} 
-            /* mt-0 para pegarlo arriba en móvil, sm:mt-8 para separarlo en PC */
-            className="text-4xl sm:text-5xl font-bold mt-0 sm:mt-8 mb-4 sm:mb-2 tracking-tighter"
-          >
-            MIS PROYECTOS
-          </motion.h2>
-          <div className="w-full">{proyectos.length > 0
-          ? <ProjectCarousel proyectos={proyectos} />
-          : <p className="opacity-70">
-              {estado === "cargando" && "Cargando proyectos... La primera carga puede tardar un par de minutos."}
-              {estado === "error" && "No se pudieron cargar los proyectos. Recarga la página para intentarlo de nuevo."}
-              {estado === "listo" && "Aún no hay proyectos publicados."}
+      <main>
+        <section className="@container bg-secondary lg:grid lg:grid-cols-[1.2fr_1fr] lg:min-h-[min(44rem,calc(100svh-4rem))]">
+          <div className="flex flex-col justify-center px-5 py-12 sm:px-8 lg:py-16 lg:pr-12 lg:pl-[max(2rem,calc((100cqw-80rem)/2+2rem))]">
+            <h1 className="text-[clamp(2.4rem,5.2vw,4.5rem)] font-semibold leading-[1.03]">
+              Desarrollo software para créditos, inventarios y ventas
+            </h1>
+            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted-foreground">
+              Soy Aarón Córdova, ingeniero en sistemas y desarrollador fullstack. Trabajo con Angular, .NET,
+              Spring Boot y SQL Server.
             </p>
-          }
-        </div>
-        </div>
-      </section>
-
-      {/* SECCIÓN 4: CIERRE */}
-      <section id="contacto" className="min-h-screen lg:h-screen w-full snap-start snap-always bg-background flex flex-col justify-between">
-        <div className="flex-grow flex items-center">
-          <div className="container px-6 mx-auto grid md:grid-cols-2 gap-16">
-            <motion.div initial={{y:30, opacity:0}} whileInView={{y:0, opacity:1}}>
-              <h2 className="text-3xl font-bold text-primary mb-4">Construyo & Diseño</h2>
-              <p className="text-muted-foreground mb-6">Abierto a nuevas oportunidades como desarrollador Fullstack.</p>
-              <ol className="flex flex-col gap-4 text-primary font-bold transition-all">
-                <li className="flex items-center gap-3 hover:translate-x-2 transition-transform">
-                  <Phone className="w-5 h-5" /> 
-                  <span>5570739258</span>
-                </li>
-                
-                <li className="flex items-center gap-3 hover:translate-x-2 transition-transform">
-                  <Mails className="w-5 h-5" /> 
-                  <span className="break-all">cordovah.aaron@gmail.com</span>
-                </li>
-                
-                <li className="flex items-center gap-3 hover:translate-x-2 transition-transform">
-                  <Linkedin className="w-5 h-5" /> 
-                  <a href="https://www.linkedin.com/in/aarón-córdova-hernández-a317661ba" target="_blank" rel="noopener noreferrer" className="break-all hover:underline">
-                    LinkedIn Perfil
-                  </a>
-                </li>
-              </ol>
-              
-            </motion.div>
-            <motion.div
-              initial={{ y: 30, opacity: 0 }}
-              whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-            >
-              <h2 className="text-3xl font-bold text-primary mb-4">Cómo trabajo en equipo</h2>
-              <p className="text-muted-foreground mb-6">
-                Responsable de mis funcionalidades de punta a punta, desde la planeación hasta el despliegue.
-              </p>
-
-              <ul className="flex flex-col gap-4">
-                {colaboracion.map(({ icon: Icon, texto }, i) => (
-                  <motion.li
-                    key={i}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 + i * 0.1 }}
-                    className="flex items-start gap-3 hover:translate-x-2 transition-transform"
-                  >
-                    <Icon className="w-5 h-5 mt-0.5 shrink-0 text-primary" />
-                    <span className="text-muted-foreground">{texto}</span>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg"><a href="#proyectos">Ver proyectos</a></Button>
+              <Button asChild size="lg" variant="outline"><a href="#contacto">Contactarme</a></Button>
+            </div>
           </div>
+          <img
+            src="https://portafoliovideo.s3.us-east-1.amazonaws.com/videos/perfil.jpg"
+            alt="Aarón Córdova sonriendo, con lentes y camisa azul claro"
+            width={1848}
+            height={2521}
+            fetchPriority="high"
+            className="block h-[26rem] w-full object-cover object-[50%_72%] sm:h-[34rem] lg:h-full lg:max-h-[52rem]"
+          />
+        </section>
+
+        <Trabajo />
+
+        <section id="equipo" className="bg-primary text-primary-foreground">
+          <div className="contenedor grid gap-10 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-28">
+            <div>
+              <h2 className="text-4xl sm:text-5xl font-semibold">Cómo trabajo en equipo</h2>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-primary-foreground/85">
+                Respondo por mis funcionalidades de punta a punta, desde la planeación hasta el despliegue.
+              </p>
+            </div>
+            <dl className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+              {colaboracion.map(({ titulo, texto }) => (
+                <div key={titulo}>
+                  <dt className="text-xl font-semibold text-accent">{titulo}</dt>
+                  <dd className="mt-2 leading-relaxed text-primary-foreground/90">{texto}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section id="contacto" className="contenedor py-20 lg:py-28">
+          <h2 className="text-4xl sm:text-5xl font-semibold">Hablemos</h2>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
+            Estoy abierto a nuevas oportunidades como desarrollador fullstack.
+          </p>
+          <a
+            href={`mailto:${CORREO}`}
+            className="enlace mt-10 inline-block break-all text-[clamp(1.35rem,4.6vw,3.25rem)] font-semibold leading-tight text-primary"
+          >
+            {CORREO}
+          </a>
+          <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-lg">
+            <a href="tel:+525570739258" className="enlace">55 7073 9258</a>
+            <a
+              href="https://www.linkedin.com/in/aarón-córdova-hernández-a317661ba"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="enlace"
+            >
+              Perfil de LinkedIn
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t">
+        <div className="contenedor flex flex-wrap justify-between gap-4 py-8 text-sm text-muted-foreground">
+          <p>© {new Date().getFullYear()} Aarón Córdova Hernández</p>
+          <Link href="/login" className="enlace">Acceso al panel</Link>
         </div>
-        <footer className="py-10 border-t text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Aarón Córdova Hernández.
-        </footer>
-      </section>
-    </main>
+      </footer>
+    </>
   )
 }

@@ -1,11 +1,11 @@
 "use client"
 
 import { useEffect } from "react"
-import { clearAuth } from "@/lib/auth"
+import { cerrarSesion } from "@/lib/api"
 
 export function AutoLogout() {
   useEffect(() => {
-    clearAuth()
+    cerrarSesion()
   }, [])
 
   return null

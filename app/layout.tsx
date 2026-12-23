@@ -2,39 +2,31 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/ui/toaster"
-import { Suspense } from "react"
 import { connection } from "next/server"
+import { Familjen_Grotesk } from "next/font/google"
 import "./globals.css"
 
-import { Inter } from 'next/font/google'
-
-const sfPro = Inter({ 
-  subsets: ['latin'],
-  variable: '--font-sf-pro',
-  display: 'swap',
+const familjen = Familjen_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-familjen",
+  display: "swap",
 })
 
 export const metadata: Metadata = {
-  title: "Portfolio - Proyectos",
-  description: "Portfolio profesional de proyectos",
-  generator: "v0.app",
+  title: "Aarón Córdova, desarrollador fullstack",
+  description:
+    "Portafolio de Aarón Córdova Hernández. Desarrollo con Angular, .NET, Spring Boot y SQL Server.",
 }
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Cada visita se genera al momento para que los scripts lleven el nonce de la CSP
   await connection()
 
   return (
-    <html lang="es" className={sfPro.variable}>
-      <body className={`${sfPro.className} antialiased`}>
-        <Suspense fallback={<div>Loading...</div>}>
-          {children}
-          <Toaster />
-        </Suspense>
+    <html lang="es" className={familjen.variable} data-scroll-behavior="smooth">
+      <body className="font-sans antialiased">
+        {children}
+        <Toaster />
         <Analytics />
       </body>
     </html>

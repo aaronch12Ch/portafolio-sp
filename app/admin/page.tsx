@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { VigilarSesion } from "@/components/vigilar-sesion"
 import { Navbar } from "@/components/navbar"
 import { AdminProjectForm } from "@/components/admin-project-form"
 import { CambiarContrasena } from "@/components/cambiar-contrasena"
@@ -18,7 +19,7 @@ import {
   deleteProyecto,
 } from "@/lib/api"
 import type { Proyecto, CreateProyectoDto } from "@/lib/api"
-import { Loader2, Plus, ArrowLeft, KeyRound } from "lucide-react"
+import { Loader2, Plus, ArrowLeft } from "lucide-react"
 
 export default function AdminPage() {
   const [proyectos, setProyectos] = useState<Proyecto[]>([])
@@ -126,110 +127,78 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground animate-pulse">Cargando panel...</p>
+      <div className="min-h-screen flex items-center justify-center gap-3 text-lg text-muted-foreground" role="status">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        Cargando tus proyectos
       </div>
     )
   }
 
+  const ocultos = proyectos.filter((p) => p.disponibleProyecto === false).length
+  const enLista = !showForm && !editingProyecto && !showContrasena
+  const volver = () => {
+    setShowForm(false)
+    setEditingProyecto(null)
+    setShowContrasena(false)
+  }
+  const titulo = showContrasena
+    ? "Cambiar contraseña"
+    : editingProyecto
+      ? "Editar proyecto"
+      : showForm
+        ? "Nuevo proyecto"
+        : "Tus proyectos"
+
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen pb-20">
+      <VigilarSesion />
       <Navbar />
 
-      <main className="container mx-auto px-4 pt-24 pb-8 md:pb-12">
-        <div className="max-w-5xl mx-auto">
-          
-          {/* HEADER RESPONSIVO */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2">
-                Panel Admin
-              </h1>
-              <p className="text-muted-foreground text-sm md:text-base">
-                Gestiona y actualiza tu portafolio personal.
+      <main className="mx-auto w-full max-w-5xl px-5 sm:px-8 py-10 md:py-14">
+        {!enLista && (
+          <Button variant="ghost" onClick={volver} className="-ml-3 mb-4">
+            <ArrowLeft className="h-4 w-4" />
+            Volver a la lista
+          </Button>
+        )}
+
+        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-semibold">{titulo}</h1>
+            {enLista && (
+              <p className="mt-2 text-muted-foreground">
+                {proyectos.length === 1 ? "1 proyecto" : `${proyectos.length} proyectos`}
+                {ocultos > 0 && `, ${ocultos === 1 ? "1 oculto" : `${ocultos} ocultos`}`}
               </p>
-            </div>
-
-            {!showForm && !editingProyecto && !showContrasena ? (
-              <div className="flex flex-col md:flex-row gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowContrasena(true)}
-                  className="w-full md:w-auto rounded-xl h-12 md:h-10"
-                >
-                  <KeyRound className="h-4 w-4 mr-2" />
-                  Cambiar contraseña
-                </Button>
-                <Button 
-                  onClick={() => setShowForm(true)} 
-                  className="w-full md:w-auto rounded-xl h-12 md:h-10 shadow-lg transition-all active:scale-95"
-                >
-                  <Plus className="h-5 w-5 mr-2" />
-                  Nuevo Proyecto
-                </Button>
-              </div>
-            ) : (
-              <Button 
-                variant="ghost" 
-                onClick={() => { setShowForm(false); setEditingProyecto(null); setShowContrasena(false); }}
-                className="w-fit"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Volver a la lista
+            )}
+          </div>
+          {enLista && (
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button variant="outline" onClick={() => setShowContrasena(true)}>Cambiar contraseña</Button>
+              <Button onClick={() => setShowForm(true)}>
+                <Plus className="h-4 w-4" />
+                Nuevo proyecto
               </Button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-10">
-            {/* FORMULARIO (Se muestra arriba si está activo) */}
-            {(showForm || editingProyecto) && (
-              <div className="bg-card border rounded-3xl p-4 md:p-8 shadow-sm">
-                <h2 className="text-xl font-bold mb-6">
-                  {editingProyecto ? "Editar Proyecto" : "Datos del Nuevo Proyecto"}
-                </h2>
-                <AdminProjectForm
-                  proyecto={editingProyecto || undefined}
-                  onSubmit={editingProyecto ? handleUpdate : handleCreate}
-                  onCancel={() => {
-                    setShowForm(false)
-                    setEditingProyecto(null)
-                  }}
-                />
-              </div>
-            )}
-
-            {showContrasena && (
-              <div className="bg-card border rounded-3xl p-4 md:p-8 shadow-sm">
-                <h2 className="text-xl font-bold mb-6">Cambiar contraseña</h2>
-                <CambiarContrasena />
-              </div>
-            )}
-
-            {/* LISTA DE PROYECTOS */}
-            {!showForm && !editingProyecto && !showContrasena && (
-              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="flex items-center justify-between mb-6">
-                   <h2 className="text-xl font-bold">Tus Proyectos ({proyectos.length})</h2>
-                </div>
-                
-                {/* Asegúrate de que AdminProjectList use un grid interno */}
-                <AdminProjectList
-                  proyectos={proyectos}
-                  onEdit={setEditingProyecto}
-                  onDelete={handleDelete}
-                  onDeleteVideo={handleDeleteVideo}
-                />
-                
-                {proyectos.length === 0 && (
-                  <div className="text-center py-20 border-2 border-dashed rounded-3xl text-muted-foreground">
-                    No hay proyectos aún. ¡Crea el primero!
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
+
+        {showContrasena && <CambiarContrasena />}
+        {(showForm || editingProyecto) && (
+          <AdminProjectForm
+            proyecto={editingProyecto || undefined}
+            onSubmit={editingProyecto ? handleUpdate : handleCreate}
+            onCancel={volver}
+          />
+        )}
+        {enLista && (
+          <AdminProjectList
+            proyectos={proyectos}
+            onEdit={setEditingProyecto}
+            onDelete={handleDelete}
+            onDeleteVideo={handleDeleteVideo}
+          />
+        )}
       </main>
     </div>
   )

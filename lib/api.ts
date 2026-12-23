@@ -1,4 +1,4 @@
-import { clearAuth, getToken } from "./auth"
+import { clearAuth, getToken, saveAuth } from "./auth"
 import { API_BASE_URL } from "./config"
 
 export interface Proyecto {
@@ -86,6 +86,25 @@ export async function getProyectosPublicos(): Promise<Proyecto[]> {
 // el bloqueo por intentos fallidos se aplica por IP.
 export async function login(correoUsuario: string, contrasena: string): Promise<{ token: string }> {
   return (await peticion("/auth/login", json("POST", { correoUsuario, contrasena }))).json()
+}
+
+// Pide un token nuevo para la misma sesión. El backend vuelve a comprobar la cuenta.
+export async function renovarSesion(): Promise<void> {
+  const { token } = await (await peticionAdmin("/auth/renovar", { method: "POST" })).json()
+  saveAuth(token)
+}
+
+// Borra la sesión de la pestaña y la anula en el servidor. No espera la respuesta:
+// si falla, el token vence solo en unos minutos.
+export function cerrarSesion(): void {
+  const token = getToken()
+  clearAuth()
+  if (!token) return
+  fetch(`${API_BASE_URL}/auth/salir`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    keepalive: true,
+  }).catch(() => {})
 }
 
 export async function cambiarContrasena(contrasenaActual: string, contrasenaNueva: string): Promise<void> {

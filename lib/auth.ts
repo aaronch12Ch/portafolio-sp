@@ -2,10 +2,12 @@
 // cerrarla. El rol se usa para mostrar u ocultar el panel; quien autoriza cada
 // operación es siempre el backend.
 const CLAVE_TOKEN = "token"
+const CLAVE_VENCE = "vence"
 
 interface DatosToken {
   sub?: string
   roles?: string
+  iat?: number
   exp?: number
 }
 
@@ -25,15 +27,29 @@ function borrarSesionAnterior() {
 }
 
 export function saveAuth(token: string) {
-  if (!decodeJWT(token)) throw new Error("El servidor devolvió una sesión no válida")
+  const datos = decodeJWT(token)
+  if (!datos?.iat || !datos.exp) throw new Error("El servidor devolvió una sesión no válida")
   borrarSesionAnterior()
   sessionStorage.setItem(CLAVE_TOKEN, token)
+  // Se usa la duración y no la hora del token, por si el reloj del equipo está mal
+  sessionStorage.setItem(CLAVE_VENCE, String(Date.now() + (datos.exp - datos.iat) * 1000))
 }
 
 export function clearAuth() {
   if (typeof window === "undefined") return
   borrarSesionAnterior()
   sessionStorage.removeItem(CLAVE_TOKEN)
+  sessionStorage.removeItem(CLAVE_VENCE)
+}
+
+export function haySesion(): boolean {
+  return typeof window !== "undefined" && sessionStorage.getItem(CLAVE_TOKEN) !== null
+}
+
+// Tiempo que le queda a la sesión de esta pestaña; 0 si no hay o ya venció
+export function milisegundosRestantes(): number {
+  if (typeof window === "undefined") return 0
+  return Math.max(0, Number(sessionStorage.getItem(CLAVE_VENCE)) - Date.now())
 }
 
 // Devuelve null si no hay sesión o si el token ya venció
@@ -41,8 +57,7 @@ export function getToken(): string | null {
   if (typeof window === "undefined") return null
   const token = sessionStorage.getItem(CLAVE_TOKEN)
   if (!token) return null
-  const datos = decodeJWT(token)
-  if (!datos?.exp || datos.exp * 1000 <= Date.now()) {
+  if (milisegundosRestantes() === 0) {
     clearAuth()
     return null
   }

@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { VideoDisplay } from "@/components/VideoDisplay"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Loader2, Upload, X } from "lucide-react"
 import type { Proyecto, CreateProyectoDto } from "@/lib/api"
 
@@ -76,15 +75,7 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{proyecto ? "Editar Proyecto" : "Crear Nuevo Proyecto"}</CardTitle>
-        <CardDescription>
-          {proyecto ? "Modifica los datos del proyecto" : "Completa los datos del nuevo proyecto"}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
           <div className="space-y-2">
             <Label htmlFor="nombreProyecto">Título</Label>
             <Input
@@ -155,7 +146,7 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
               checked={formData.disponibleProyecto}
               onChange={handleDisponibleChange}
               disabled={loading}
-              className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500"
+              className="h-5 w-5 accent-primary"
             />
             <Label htmlFor="disponibleProyecto">Visible en el portafolio</Label>
           </div>
@@ -222,9 +213,9 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
                   Guardando...
                 </>
               ) : proyecto ? (
-                "Actualizar Proyecto"
+                "Guardar cambios"
               ) : (
-                "Crear Proyecto"
+                "Crear proyecto"
               )}
             </Button>
             {onCancel && (
@@ -234,7 +225,5 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
             )}
           </div>
         </form>
-      </CardContent>
-    </Card>
   )
 }

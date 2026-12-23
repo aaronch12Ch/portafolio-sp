@@ -65,14 +65,14 @@ export function CambiarContrasena() {
   )
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-6">
       {campo("contrasenaActual", "Contraseña actual", actual, setActual, "current-password")}
       {campo("contrasenaNueva", "Contraseña nueva", nueva, setNueva, "new-password")}
       {campo("contrasenaRepetida", "Repite la contraseña nueva", repetida, setRepetida, "new-password")}
       <p className="text-sm text-muted-foreground">
         Usa al menos {MINIMO} caracteres. Al cambiarla se cerrarán todas las sesiones abiertas.
       </p>
-      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={guardando}>
         {guardando && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
         {guardando ? "Guardando..." : "Cambiar contraseña"}

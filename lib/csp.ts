@@ -9,7 +9,7 @@ export function crearCsp(nonce: string): string {
   const directivas = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${desarrollo ? " 'unsafe-eval'" : ""}`,
-    // framer-motion y Radix ponen estilos en línea
+    // Radix y React ponen estilos en línea
     "style-src 'self' 'unsafe-inline'",
     // Las imágenes de los proyectos pueden venir de cualquier sitio https
     "img-src 'self' data: https:",

@@ -1,85 +1,54 @@
-'use client'
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, Video } from "lucide-react"
-import Image from "next/image"
 import type { Proyecto } from "@/lib/api"
 import { getVideoUrl } from "@/lib/config"
-import * as React from 'react'
+import { cn } from "@/lib/utils"
 
-interface ProjectCardProps {
-  proyecto: Proyecto
-}
+// Algunos proyectos internos no tienen sitio público y su enlace es solo una imagen
+const esImagen = (url: string) => /\.(jpe?g|png|webp|gif|svg|avif)(\?.*)?$/i.test(url)
 
-export function ProjectCard({ proyecto }: ProjectCardProps) {
-  const [isHovered, setIsHovered] = React.useState(false)
-  const videoKey = proyecto.s3VideoKey ?? null;
-  const hasVideo = !!videoKey && videoKey.length > 0;
-  const videoUrl = videoKey ? getVideoUrl(videoKey) : null;
-
-  React.useEffect(() => {
-    if (process.env.NODE_ENV === 'development') {
-      console.log("ProjectCard debug:", {
-        nombre: proyecto.nombreProyecto,
-        hasVideo,
-        videoUrl
-      });
-    }
-  }, [proyecto.nombreProyecto, hasVideo, videoUrl]);
+export function ProjectCard({ proyecto, principal = false }: { proyecto: Proyecto; principal?: boolean }) {
+  const { nombreProyecto, descripcionProyecto, urlImagen, url, s3VideoKey } = proyecto
 
   return (
-    <Card 
-      className="overflow-hidden group hover:shadow-lg transition-all duration-300 h-full flex flex-col"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <article
+      className={cn(
+        "grid items-center gap-6",
+        principal ? "lg:grid-cols-[1.7fr_1fr] lg:gap-12" : "md:grid-cols-[1fr_1.3fr] md:gap-10 lg:gap-16",
+      )}
     >
-      <div className="relative aspect-video overflow-hidden bg-muted flex-shrink-0">
-        <Image
-          src={proyecto.urlImagen || "/placeholder.svg?height=400&width=600"}
-          alt={proyecto.nombreProyecto}
-          fill
-          className="object-contain group-hover:scale-105 transition-transform duration-300"
-        />
-      </div>
-      <CardHeader className="flex-grow">
-        <CardTitle className="text-balance">{proyecto.nombreProyecto}</CardTitle>
-        <div 
-          className={`text-pretty text-sm text-muted-foreground transition-all duration-300 scrollbar-thin ${
-            isHovered 
-              ? 'max-h-48 overflow-y-auto pr-2' 
-              : 'line-clamp-2 overflow-hidden'
-          }`}
-        >
-          {proyecto.descripcionProyecto}
+      <img
+        src={urlImagen || "/placeholder.svg"}
+        alt=""
+        loading="lazy"
+        className="h-auto max-h-[34rem] w-full rounded-lg bg-muted object-cover"
+      />
+      <div>
+        <h3 className={cn("font-semibold leading-tight", principal ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl")}>
+          {nombreProyecto}
+        </h3>
+        <p className="mt-4 max-w-[62ch] leading-relaxed text-muted-foreground">{descripcionProyecto}</p>
+        <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
+          {!esImagen(url) && (
+            <Button asChild variant="outline">
+              <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir proyecto: ${nombreProyecto}`}>
+                Abrir proyecto
+              </a>
+            </Button>
+          )}
+          {s3VideoKey && (
+            <Button asChild>
+              <a
+                href={getVideoUrl(s3VideoKey)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Ver video: ${nombreProyecto}`}
+              >
+                Ver video
+              </a>
+            </Button>
+          )}
         </div>
-      </CardHeader>
-      <CardFooter className="flex flex-col gap-2 w-full flex-shrink-0">
-        <Button asChild variant="outline" className="w-full bg-transparent">
-          <a 
-            href={proyecto.url} 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center"
-          >
-            <ExternalLink className="h-4 w-4 mr-2" />
-            Ver Proyecto
-          </a>
-        </Button>
-
-        {hasVideo && (
-          <Button asChild className="w-full">
-            <a 
-              href={videoUrl!} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center"
-            >
-              <Video className="h-4 w-4 mr-2" />
-              Ver Video
-            </a>
-          </Button>
-        )}
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   )
 }

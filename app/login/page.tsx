@@ -3,15 +3,13 @@
 import type React from "react"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
 import { login } from "@/lib/api"
 import { saveAuth } from "@/lib/auth"
-import { Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react"
+import { Loader2, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
 
 export default function LoginPage() {
@@ -19,7 +17,6 @@ export default function LoginPage() {
   const [contrasena, setContrasena] = useState("")
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const router = useRouter()
   const { toast } = useToast()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -66,26 +63,20 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Volver al inicio
-            </Link>
-          </Button>
-        </div>
-
-        <Card>
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold">Iniciar Sesión</CardTitle>
-            <CardDescription>Ingresa tus credenciales para acceder al panel de administración</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="min-h-screen lg:grid lg:grid-cols-2">
+      <div className="bg-primary px-5 py-8 text-primary-foreground sm:px-8 lg:flex lg:flex-col lg:justify-between lg:p-14">
+        <Link href="/" className="enlace w-fit">Volver al portafolio</Link>
+        <p className="mt-8 max-w-md text-3xl font-semibold leading-tight lg:mt-0 lg:text-5xl">
+          Panel del portafolio de Aarón Córdova
+        </p>
+      </div>
+      <main className="flex items-center px-5 py-12 sm:px-8 lg:p-14">
+        <div className="w-full max-w-sm">
+          <h1 className="text-3xl font-semibold">Iniciar sesión</h1>
+          <p className="mt-2 mb-8 text-muted-foreground">Solo para administrar los proyectos.</p>
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="correoUsuario">Correo Electrónico</Label>
+                <Label htmlFor="correoUsuario">Correo electrónico</Label>
                 <Input
                   id="correoUsuario"
                   type="email"
@@ -137,13 +128,12 @@ export default function LoginPage() {
                     Iniciando sesión...
                   </>
                 ) : (
-                  "Iniciar Sesión"
+                  "Iniciar sesión"
                 )}
               </Button>
             </form>
-          </CardContent>
-        </Card>
-      </div>
+        </div>
+      </main>
     </div>
   )
 }
