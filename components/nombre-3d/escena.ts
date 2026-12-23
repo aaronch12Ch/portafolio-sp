@@ -45,8 +45,8 @@ export function crearEscena(contenedor: HTMLElement, movimiento: boolean): () =>
   destello.position.set(-150, 40, 150)
   escena.add(destello)
 
-  const frente = new MeshStandardMaterial({ color: 0xf3f6f1, roughness: 0.4 })
-  const costado = new MeshStandardMaterial({ color: 0xccf381, emissive: 0x4f6a1a, roughness: 0.5 })
+  const frente = new MeshStandardMaterial({ color: 0xf4f5f8, roughness: 0.4 })
+  const costado = new MeshStandardMaterial({ color: 0x3f7bff, emissive: 0x12348f, roughness: 0.5 })
   const grupo = new Group()
   escena.add(grupo)
 

@@ -4,28 +4,28 @@
 /* El sitio tiene un solo tema: dark: no debe seguir al del sistema */
 @custom-variant dark (&:is(.dark *));
 
-/* Negro, blanco y el lima de la marca */
+/* Negro, blanco y azul eléctrico */
 :root {
   color-scheme: dark;
-  --background: #0a0b0a;
-  --foreground: #f3f6f1;
-  --card: #141614;
-  --card-foreground: #f3f6f1;
-  --popover: #141614;
-  --popover-foreground: #f3f6f1;
-  --primary: #ccf381;
-  --primary-foreground: #0a0b0a;
-  --secondary: #1d201d;
-  --secondary-foreground: #f3f6f1;
-  --muted: #1d201d;
-  --muted-foreground: #a9b0a8;
-  --accent: #ccf381;
-  --accent-foreground: #0a0b0a;
+  --background: #0a0a0c;
+  --foreground: #f4f5f8;
+  --card: #131419;
+  --card-foreground: #f4f5f8;
+  --popover: #131419;
+  --popover-foreground: #f4f5f8;
+  --primary: #6b9bff;
+  --primary-foreground: #0a0a0c;
+  --secondary: #1c1e25;
+  --secondary-foreground: #f4f5f8;
+  --muted: #1c1e25;
+  --muted-foreground: #a8acb8;
+  --accent: #6b9bff;
+  --accent-foreground: #0a0a0c;
   --destructive: #ff8076;
   --destructive-foreground: #1c0503;
-  --border: #2b2f2b;
-  --input: #5b625b;
-  --ring: #ccf381;
+  --border: #2a2d36;
+  --input: #5c6170;
+  --ring: #6b9bff;
   --radius: 0.5rem;
 }
 
