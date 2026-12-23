@@ -2,14 +2,9 @@
 
 import { useEffect, useState } from "react"
 import { ProjectCard } from "@/components/project-card"
+import { Titular } from "@/components/textos-animados"
+import { TECNOLOGIAS } from "@/lib/tecnologias"
 import { getProyectosPublicos, type Proyecto } from "@/lib/api"
-
-const TECNOLOGIAS = {
-  Frontend: ["Angular", "React", "Next.js", "TypeScript", "Tailwind CSS"],
-  Backend: [".NET", "Spring Boot", "Node.js"],
-  Datos: ["SQL Server", "PostgreSQL"],
-  Entrega: ["Docker", "AWS", "Git"],
-}
 
 // Proyectos cuya descripción nombra la tecnología como palabra completa
 function dondeSeUso(tecnologia: string, proyectos: Proyecto[]): string[] {
@@ -38,7 +33,7 @@ export function Trabajo() {
   return (
     <>
       <section id="proyectos" className="contenedor py-20 lg:py-28">
-        <h2 className="text-4xl sm:text-5xl font-semibold">Proyectos</h2>
+        <Titular texto="Proyectos" className="text-6xl sm:text-8xl" />
 
         <div aria-live="polite" className="mt-6 text-lg text-muted-foreground">
           {estado === "cargando" && "Cargando proyectos. La primera carga puede tardar un par de minutos."}
@@ -67,9 +62,9 @@ export function Trabajo() {
         </div>
       </section>
 
-      <section id="tecnologias" className="bg-secondary">
+      <section id="tecnologias" className="border-t bg-card">
         <div className="contenedor py-20 lg:py-28">
-          <h2 className="text-4xl sm:text-5xl font-semibold">Tecnologías</h2>
+          <Titular texto="Tecnologías" className="text-5xl sm:text-7xl" />
           <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {Object.entries(TECNOLOGIAS).map(([grupo, lista]) => (
               <div key={grupo}>

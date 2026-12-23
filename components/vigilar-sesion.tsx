@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { cerrarSesion, renovarSesion } from "@/lib/api"
-import { haySesion, milisegundosRestantes } from "@/lib/auth"
+import { haySesion, milisegundosRestantes, renovacionesRestantes } from "@/lib/auth"
 
 // La sesión dura 10:30 (lo decide el backend): el aviso sale en el minuto 9:00
 const AVISO_MS = 90_000
@@ -27,8 +27,8 @@ export function VigilarSesion() {
   const [restante, setRestante] = useState(Infinity)
   const [renovando, setRenovando] = useState(false)
   const [error, setError] = useState("")
-  // El backend no alarga una sesión de más de 8 horas
-  const [enElLimite, setEnElLimite] = useState(false)
+  // Sin renovaciones, el aviso se puede quitar para guardar los cambios a tiempo
+  const [avisoVisto, setAvisoVisto] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
 
@@ -66,9 +66,7 @@ export function VigilarSesion() {
     setRenovando(true)
     try {
       await renovarSesion()
-      const ms = milisegundosRestantes()
-      setRestante(ms)
-      setEnElLimite(ms <= AVISO_MS)
+      setRestante(milisegundosRestantes())
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo continuar la sesión")
     } finally {
@@ -76,15 +74,28 @@ export function VigilarSesion() {
     }
   }
 
+  if (restante <= 0 || restante > AVISO_MS) return null
+
+  const renovaciones = renovacionesRestantes()
+  if (renovaciones === 0 && avisoVisto) {
+    return (
+      <p className="fixed inset-x-0 bottom-0 z-50 bg-foreground px-5 py-3 text-center text-background">
+        Tu sesión se cierra en <span className="font-semibold tabular-nums">{reloj(restante)}</span>
+      </p>
+    )
+  }
+
   return (
-    <AlertDialog open={restante > 0 && restante <= AVISO_MS}>
+    <AlertDialog open>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{enElLimite ? "Tu sesión está por terminar" : "¿Quieres continuar tu sesión?"}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {renovaciones ? "¿Quieres continuar tu sesión?" : "Tu sesión está por terminar"}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {enElLimite
-              ? "Llegó al máximo de 8 horas. Guarda tus cambios e inicia sesión de nuevo."
-              : "Si no eliges continuar, se cerrará y perderás lo que no hayas guardado."}
+            {renovaciones
+              ? `Si no eliges continuar, se cerrará y perderás lo que no hayas guardado. Puedes continuar ${renovaciones === 1 ? "1 vez" : `${renovaciones} veces`} más.`
+              : "Ya la continuaste 2 veces. Guarda tus cambios ahora y después inicia sesión de nuevo."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <p className="text-center sm:text-left">
@@ -95,10 +106,12 @@ export function VigilarSesion() {
           <Button variant="outline" onClick={() => salir("Sesión cerrada", "Cerraste tu sesión.")}>
             Cerrar sesión
           </Button>
-          {!enElLimite && (
+          {renovaciones ? (
             <Button onClick={continuar} disabled={renovando}>
               {renovando ? "Renovando…" : "Continuar sesión"}
             </Button>
+          ) : (
+            <Button onClick={() => setAvisoVisto(true)}>Volver a mis cambios</Button>
           )}
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -64,7 +64,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-2">
-      <div className="bg-primary px-5 py-8 text-primary-foreground sm:px-8 lg:flex lg:flex-col lg:justify-between lg:p-14">
+      <div className="border-b bg-card px-5 py-8 sm:px-8 lg:border-r lg:border-b-0 lg:flex lg:flex-col lg:justify-between lg:p-14">
         <Link href="/" className="enlace w-fit">Volver al portafolio</Link>
         <p className="mt-8 max-w-md text-3xl font-semibold leading-tight lg:mt-0 lg:text-5xl">
           Panel del portafolio de Aarón Córdova

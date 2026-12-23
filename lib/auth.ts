@@ -9,6 +9,7 @@ interface DatosToken {
   roles?: string
   iat?: number
   exp?: number
+  renovacionesRestantes?: number
 }
 
 function decodeJWT(token: string): DatosToken | null {
@@ -69,6 +70,12 @@ export function getUser(): { username: string; roles: string[] } | null {
   const datos = token && decodeJWT(token)
   if (!datos) return null
   return { username: datos.sub || "", roles: (datos.roles || "").split(",") }
+}
+
+// Veces que todavía se puede continuar la sesión. El límite lo aplica el backend.
+export function renovacionesRestantes(): number {
+  const token = getToken()
+  return (token && decodeJWT(token)?.renovacionesRestantes) || 0
 }
 
 export function isAdmin(): boolean {

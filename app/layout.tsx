@@ -2,7 +2,7 @@ import type React from "react"
 import type { Metadata } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/ui/toaster"
-import { connection } from "next/server"
+import { headers } from "next/headers"
 import { Familjen_Grotesk } from "next/font/google"
 import "./globals.css"
 
@@ -19,11 +19,14 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Cada visita se genera al momento para que los scripts lleven el nonce de la CSP
-  await connection()
+  // Leer la petición hace que cada visita se genere al momento, con su propio nonce de la CSP
+  const nonce = (await headers()).get("x-nonce") ?? undefined
 
   return (
-    <html lang="es" className={familjen.variable} data-scroll-behavior="smooth">
+    <html lang="es" className={familjen.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script nonce={nonce} src="/movimiento.js" suppressHydrationWarning />
+      </head>
       <body className="font-sans antialiased">
         {children}
         <Toaster />

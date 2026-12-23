@@ -8,6 +8,7 @@ export function proxy(request: NextRequest) {
 
   const headers = new Headers(request.headers)
   headers.set("Content-Security-Policy", csp)
+  headers.set("x-nonce", nonce) // para el script propio de app/layout.tsx
 
   const response = NextResponse.next({ request: { headers } })
   response.headers.set("Content-Security-Policy", csp)

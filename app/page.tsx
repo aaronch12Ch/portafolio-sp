@@ -1,6 +1,10 @@
 import Link from "next/link"
 import { AutoLogout } from "@/components/auto-logout"
+import { Nombre3D } from "@/components/nombre-3d"
+import { BotonMovimiento } from "@/components/boton-movimiento"
+import { Cinta, Ola, PalabraRotativa, TextoEncendido, Titular } from "@/components/textos-animados"
 import { Trabajo } from "@/components/trabajo"
+import { TECNOLOGIAS } from "@/lib/tecnologias"
 import { Button } from "@/components/ui/button"
 
 const CORREO = "cordovah.aaron@gmail.com"
@@ -45,16 +49,20 @@ export default function HomePage() {
       </header>
 
       <main>
-        <section className="@container bg-secondary lg:grid lg:grid-cols-[1.2fr_1fr] lg:min-h-[min(44rem,calc(100svh-4rem))]">
-          <div className="flex flex-col justify-center px-5 py-12 sm:px-8 lg:py-16 lg:pr-12 lg:pl-[max(2rem,calc((100cqw-80rem)/2+2rem))]">
-            <h1 className="text-[clamp(2.4rem,5.2vw,4.5rem)] font-semibold leading-[1.03]">
-              Desarrollo software para créditos, inventarios y ventas
-            </h1>
-            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted-foreground">
-              Soy Aarón Córdova, ingeniero en sistemas y desarrollador fullstack. Trabajo con Angular, .NET,
-              Spring Boot y SQL Server.
+        <section className="@container lg:grid lg:grid-cols-[1.2fr_1fr] lg:min-h-[min(44rem,calc(100svh-4rem))]">
+          <div className="relative flex flex-col justify-center overflow-hidden px-5 py-12 sm:px-8 lg:py-16 lg:pr-12 lg:pl-[max(2rem,calc((100cqw-80rem)/2+2rem))]">
+            <Nombre3D />
+            <div className="relative mt-8">
+              <PalabraRotativa
+                inicio="Desarrollo software para"
+                palabras={["créditos", "inventarios", "ventas"]}
+                completa="créditos, inventarios y ventas"
+              />
+            </div>
+            <p className="relative mt-4 max-w-[34rem] text-lg leading-relaxed text-muted-foreground">
+              Ingeniero en sistemas y desarrollador fullstack. Trabajo con Angular, .NET, Spring Boot y SQL Server.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="relative mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg"><a href="#proyectos">Ver proyectos</a></Button>
               <Button asChild size="lg" variant="outline"><a href="#contacto">Contactarme</a></Button>
             </div>
@@ -65,25 +73,28 @@ export default function HomePage() {
             width={1848}
             height={2521}
             fetchPriority="high"
-            className="block h-[26rem] w-full object-cover object-[50%_72%] sm:h-[34rem] lg:h-full lg:max-h-[52rem]"
+            className="block h-[26rem] w-full transition-[filter] duration-500 [@media(hover:hover)]:grayscale hover:grayscale-0 object-cover object-[50%_72%] sm:h-[34rem] lg:h-full lg:max-h-[52rem]"
           />
         </section>
 
+        <Cinta textos={Object.values(TECNOLOGIAS).flat()} />
+
         <Trabajo />
 
-        <section id="equipo" className="bg-primary text-primary-foreground">
+        <section id="equipo">
           <div className="contenedor grid gap-10 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-28">
             <div>
-              <h2 className="text-4xl sm:text-5xl font-semibold">Cómo trabajo en equipo</h2>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-primary-foreground/85">
-                Respondo por mis funcionalidades de punta a punta, desde la planeación hasta el despliegue.
-              </p>
+              <Titular texto="Cómo trabajo en equipo" className="text-5xl sm:text-6xl" />
+              <TextoEncendido
+                texto="Respondo por mis funcionalidades de punta a punta, desde la planeación hasta el despliegue."
+                className="mt-6 max-w-md text-2xl font-medium leading-snug"
+              />
             </div>
             <dl className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
               {colaboracion.map(({ titulo, texto }) => (
                 <div key={titulo}>
-                  <dt className="text-xl font-semibold text-accent">{titulo}</dt>
-                  <dd className="mt-2 leading-relaxed text-primary-foreground/90">{texto}</dd>
+                  <dt className="text-2xl font-semibold text-primary">{titulo}</dt>
+                  <dd className="mt-2 leading-relaxed text-muted-foreground">{texto}</dd>
                 </div>
               ))}
             </dl>
@@ -91,7 +102,7 @@ export default function HomePage() {
         </section>
 
         <section id="contacto" className="contenedor py-20 lg:py-28">
-          <h2 className="text-4xl sm:text-5xl font-semibold">Hablemos</h2>
+          <Titular texto="Hablemos" className="text-6xl sm:text-8xl" />
           <p className="mt-4 max-w-xl text-lg text-muted-foreground">
             Estoy abierto a nuevas oportunidades como desarrollador fullstack.
           </p>
@@ -99,7 +110,7 @@ export default function HomePage() {
             href={`mailto:${CORREO}`}
             className="enlace mt-10 inline-block break-all text-[clamp(1.35rem,4.6vw,3.25rem)] font-semibold leading-tight text-primary"
           >
-            {CORREO}
+            <Ola texto={CORREO} />
           </a>
           <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-lg">
             <a href="tel:+525570739258" className="enlace">55 7073 9258</a>
@@ -116,11 +127,13 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t">
-        <div className="contenedor flex flex-wrap justify-between gap-4 py-8 text-sm text-muted-foreground">
+        <div className="contenedor flex flex-wrap justify-between gap-4 pt-8 pb-24 text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} Aarón Córdova Hernández</p>
           <Link href="/login" className="enlace">Acceso al panel</Link>
         </div>
       </footer>
+
+      <BotonMovimiento />
     </>
   )
 }

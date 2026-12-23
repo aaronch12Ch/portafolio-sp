@@ -1,30 +1,31 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* El sitio solo tiene modo claro: dark: no debe seguir al del sistema */
+/* El sitio tiene un solo tema: dark: no debe seguir al del sistema */
 @custom-variant dark (&:is(.dark *));
 
-/* Los tonos claros salen de la pared de la foto de portada; el azul y el lima son los de la marca */
+/* Negro, blanco y el lima de la marca */
 :root {
-  --background: #f6faf8;
-  --foreground: #10202f;
-  --card: #ffffff;
-  --card-foreground: #10202f;
-  --popover: #ffffff;
-  --popover-foreground: #10202f;
-  --primary: #0b3f8f;
-  --primary-foreground: #ffffff;
-  --secondary: #e3eeea;
-  --secondary-foreground: #10202f;
-  --muted: #e9f2ee;
-  --muted-foreground: #4a5b69;
+  color-scheme: dark;
+  --background: #0a0b0a;
+  --foreground: #f3f6f1;
+  --card: #141614;
+  --card-foreground: #f3f6f1;
+  --popover: #141614;
+  --popover-foreground: #f3f6f1;
+  --primary: #ccf381;
+  --primary-foreground: #0a0b0a;
+  --secondary: #1d201d;
+  --secondary-foreground: #f3f6f1;
+  --muted: #1d201d;
+  --muted-foreground: #a9b0a8;
   --accent: #ccf381;
-  --accent-foreground: #10202f;
-  --destructive: #b3261e;
-  --destructive-foreground: #ffffff;
-  --border: #cfdcd7;
-  --input: #a9bab4;
-  --ring: #0b3f8f;
+  --accent-foreground: #0a0b0a;
+  --destructive: #ff8076;
+  --destructive-foreground: #1c0503;
+  --border: #2b2f2b;
+  --input: #5b625b;
+  --ring: #ccf381;
   --radius: 0.5rem;
 }
 
@@ -60,7 +61,6 @@
     @apply border-border outline-ring/50;
   }
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
   body {
@@ -87,14 +87,134 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/*
+  Movimiento: solo con <html data-movimiento="si"> (ver lib/movimiento.ts).
+  Sin él, todos los textos se ven completos y quietos.
+*/
+html:not([data-movimiento="si"]) *,
+html:not([data-movimiento="si"]) ::before,
+html:not([data-movimiento="si"]) ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.contorno {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--primary);
+}
+.rotativa {
+  display: none;
+}
+.ola > span,
+.letra {
+  display: inline-block;
+}
+
+html[data-movimiento="si"] {
+  scroll-behavior: smooth;
+
+  .titular {
+    perspective: 700px;
   }
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  .titular .letra {
+    opacity: 0;
+    transform: translateY(0.7em) rotateX(-90deg);
+    transform-origin: 50% 100%;
+    transition:
+      transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1),
+      opacity 0.3s;
+    transition-delay: calc(var(--i) * 28ms);
+  }
+  .titular[data-visto] .letra {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rotativa-completa {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rotativa {
+    display: grid;
+    perspective: 600px;
+  }
+  .rotativa > span {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform-origin: 0 50% -0.6em;
+    animation: rotar-palabra 7.5s calc(var(--i) * 2.5s) infinite backwards;
+  }
+
+  .cinta {
+    animation: cinta 38s linear infinite;
+  }
+
+  .ola > span {
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.4);
+    transition-delay: calc(var(--i) * 18ms);
+  }
+  a:hover .ola > span,
+  a:focus-visible .ola > span {
+    animation: ola 0.55s calc(var(--i) * 22ms) ease-in-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    .encendido {
+      view-timeline: --parrafo block;
+    }
+    .encendido > span {
+      animation: encender linear both;
+      animation-timeline: --parrafo;
+      animation-range: cover calc(12% + var(--i) * 1.7%) cover calc(20% + var(--i) * 1.7%);
+    }
+    .aparece {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 75%;
+    }
+  }
+}
+
+@keyframes rotar-palabra {
+  0% {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+  6%,
+  30% {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+  36%,
+  100% {
+    opacity: 0;
+    transform: rotateX(90deg);
+  }
+}
+@keyframes cinta {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes ola {
+  40% {
+    transform: translateY(-0.22em) rotate(-4deg);
+  }
+}
+@keyframes encender {
+  from {
+    opacity: 0.25;
+  }
+}
+@keyframes aparecer {
+  from {
+    clip-path: inset(0 100% 0 0 round 0.5rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0.5rem);
   }
 }

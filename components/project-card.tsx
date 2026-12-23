@@ -1,3 +1,4 @@
+import { Titular } from "@/components/textos-animados"
 import { Button } from "@/components/ui/button"
 import type { Proyecto } from "@/lib/api"
 import { getVideoUrl } from "@/lib/config"
@@ -20,12 +21,14 @@ export function ProjectCard({ proyecto, principal = false }: { proyecto: Proyect
         src={urlImagen || "/placeholder.svg"}
         alt=""
         loading="lazy"
-        className="h-auto max-h-[34rem] w-full rounded-lg bg-muted object-cover"
+        className="aparece h-auto max-h-[34rem] w-full rounded-lg bg-muted object-cover"
       />
       <div>
-        <h3 className={cn("font-semibold leading-tight", principal ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl")}>
-          {nombreProyecto}
-        </h3>
+        <Titular
+          nivel="h3"
+          texto={nombreProyecto}
+          className={cn("leading-tight", principal ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl")}
+        />
         <p className="mt-4 max-w-[62ch] leading-relaxed text-muted-foreground">{descripcionProyecto}</p>
         <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
           {!esImagen(url) && (
