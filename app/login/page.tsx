@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
-import { login } from "@/lib/api"
-import { saveAuth } from "@/lib/auth"
+import { CodigoAcceso } from "@/components/codigo-acceso"
+import { login, type Desafio } from "@/lib/api"
 import { Loader2, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
 
@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [correoUsuario, setCorreoUsuario] = useState("")
   const [contrasena, setContrasena] = useState("")
   const [loading, setLoading] = useState(false)
+  const [desafio, setDesafio] = useState<Desafio | null>(null)
   const [showPassword, setShowPassword] = useState(false)
   const { toast } = useToast()
 
@@ -34,21 +35,8 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const response = await login(correoUsuario, contrasena)
-
-      if (!response || !response.token) {
-        throw new Error("No se recibió token de autenticación")
-      }
-
-      saveAuth(response.token)
-
-      toast({
-        title: "¡Bienvenido!",
-        description: "Has iniciado sesión correctamente",
-      })
-
-      // Usar window.location.href para asegurar la redirección
-      window.location.href = "/admin"
+      setDesafio(await login(correoUsuario.trim(), contrasena))
+      setContrasena("")
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Error desconocido"
 
@@ -72,6 +60,15 @@ export default function LoginPage() {
       </div>
       <main className="flex items-center px-5 py-12 sm:px-8 lg:p-14">
         <div className="w-full max-w-sm">
+          {desafio ? (
+            <CodigoAcceso
+              correo={correoUsuario.trim()}
+              desafio={desafio}
+              onReenviado={setDesafio}
+              onVolver={() => setDesafio(null)}
+            />
+          ) : (
+          <>
           <h1 className="text-3xl font-semibold">Iniciar sesión</h1>
           <p className="mt-2 mb-8 text-muted-foreground">Solo para administrar los proyectos.</p>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -132,6 +129,8 @@ export default function LoginPage() {
                 )}
               </Button>
             </form>
+          </>
+          )}
         </div>
       </main>
     </div>

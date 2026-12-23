@@ -78,7 +78,18 @@ export function renovacionesRestantes(): number {
   return (token && decodeJWT(token)?.renovacionesRestantes) || 0
 }
 
-export function isAdmin(): boolean {
+export type Rol = "ADMIN" | "JEFE" | "TRABAJADOR"
+
+// Lo que el panel muestra a cada quien. El backend aplica las mismas reglas.
+const PERMISOS: Record<Rol, { crear: boolean; eliminar: boolean; agrega: Rol[] }> = {
+  ADMIN: { crear: true, eliminar: true, agrega: ["TRABAJADOR", "JEFE", "ADMIN"] },
+  JEFE: { crear: true, eliminar: false, agrega: ["TRABAJADOR"] },
+  TRABAJADOR: { crear: false, eliminar: false, agrega: [] },
+}
+
+// Devuelve null si la cuenta no tiene acceso al panel
+export function getPermisos() {
   const roles = getUser()?.roles ?? []
-  return roles.includes("ADMIN") || roles.includes("JEFE")
+  const rol = (Object.keys(PERMISOS) as Rol[]).find((r) => roles.includes(r))
+  return rol ? { rol, ...PERMISOS[rol] } : null
 }

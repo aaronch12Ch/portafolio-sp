@@ -1,4 +1,5 @@
 import { clearAuth, getToken, saveAuth } from "./auth"
+import type { Rol } from "./auth"
 import { API_BASE_URL } from "./config"
 
 export interface Proyecto {
@@ -19,13 +20,34 @@ export interface CreateProyectoDto {
   disponibleProyecto: boolean
 }
 
+export interface Usuario {
+  idUsuario: number
+  nombreUsuario: string
+  correo: string
+  rol: Rol
+  correoVerificado: boolean
+}
+
+// La contraseña es correcta: falta el código que llegó al correo
+export interface Desafio {
+  desafio: string
+  venceEnSegundos: number
+}
+
+export class ErrorApi extends Error {
+  constructor(mensaje: string, readonly estado: number) {
+    super(mensaje)
+  }
+}
+
 // Convierte la respuesta de error del backend en un mensaje para el usuario.
 // Entiende ProblemDetail ({ status, detail, errores }) y el formato anterior
 // (texto plano o { campo: mensaje }).
 async function mensajeDeError(response: Response): Promise<string> {
   if (response.status === 403) return "No tienes permiso para realizar esta acción"
   if (response.status === 413) return "El archivo es demasiado grande"
-  if (response.status >= 500) return "Ocurrió un error en el servidor. Intenta más tarde."
+  // 503: el backend explica que no pudo enviar el correo
+  if (response.status >= 500 && response.status !== 503) return "Ocurrió un error en el servidor. Intenta más tarde."
 
   const texto = await response.text()
   try {
@@ -46,7 +68,7 @@ async function peticion(ruta: string, init?: RequestInit): Promise<Response> {
   } catch {
     throw new Error("No se pudo conectar con el servidor. Intenta más tarde.")
   }
-  if (!response.ok) throw new Error(await mensajeDeError(response))
+  if (!response.ok) throw new ErrorApi(await mensajeDeError(response), response.status)
   return response
 }
 
@@ -66,7 +88,7 @@ async function peticionAdmin(ruta: string, init: RequestInit = {}): Promise<Resp
     window.location.href = "/login"
     throw new Error("Tu sesión expiró. Inicia sesión de nuevo.")
   }
-  if (!response.ok) throw new Error(await mensajeDeError(response))
+  if (!response.ok) throw new ErrorApi(await mensajeDeError(response), response.status)
   return response
 }
 
@@ -82,10 +104,45 @@ export async function getProyectosPublicos(): Promise<Proyecto[]> {
   return (await peticion("/proyectos/todos")).json()
 }
 
-// Se llama desde el navegador para que el backend vea la IP real del visitante:
+// Primer paso del login. Se llama desde el navegador para que el backend vea la IP real del visitante:
 // el bloqueo por intentos fallidos se aplica por IP.
-export async function login(correoUsuario: string, contrasena: string): Promise<{ token: string }> {
+export async function login(correoUsuario: string, contrasena: string): Promise<Desafio> {
   return (await peticion("/auth/login", json("POST", { correoUsuario, contrasena }))).json()
+}
+
+// Segundo paso: con el código correcto empieza la sesión
+export async function verificarCodigo(desafio: string, codigo: string): Promise<void> {
+  const { token } = await (await peticion("/auth/login/verificar", json("POST", { desafio, codigo }))).json()
+  saveAuth(token)
+}
+
+export async function reenviarCodigo(desafio: string): Promise<Desafio> {
+  return (await peticion("/auth/login/reenviar", json("POST", { desafio }))).json()
+}
+
+// Confirma el correo con la invitación recibida y guarda la contraseña elegida
+export async function activarCuenta(invitacion: string, contrasena: string): Promise<void> {
+  await peticion("/auth/activar", json("POST", { invitacion, contrasena }))
+}
+
+export async function getUsuarios(): Promise<Usuario[]> {
+  return (await peticionAdmin("/admin/usuarios")).json()
+}
+
+export async function invitarUsuario(datos: { nombreUsuario: string; correo: string; rol: Rol }): Promise<void> {
+  await peticionAdmin("/admin/usuarios", json("POST", datos))
+}
+
+export async function reenviarInvitacion(idUsuario: number): Promise<void> {
+  await peticionAdmin(`/admin/usuarios/${idUsuario}/invitacion`, { method: "POST" })
+}
+
+export async function cambiarRol(idUsuario: number, rol: Rol): Promise<void> {
+  await peticionAdmin(`/admin/usuarios/${idUsuario}/rol`, json("PUT", { rol }))
+}
+
+export async function eliminarUsuario(idUsuario: number): Promise<void> {
+  await peticionAdmin(`/admin/usuarios/${idUsuario}`, { method: "DELETE" })
 }
 
 // Pide un token nuevo para la misma sesión. El backend vuelve a comprobar la cuenta.

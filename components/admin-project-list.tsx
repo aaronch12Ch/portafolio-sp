@@ -17,12 +17,13 @@ import type { Proyecto } from "@/lib/api"
 
 interface AdminProjectListProps {
   proyectos: Proyecto[]
+  puedeEliminar: boolean
   onEdit: (proyecto: Proyecto) => void
   onDelete: (id: number) => Promise<void>
   onDeleteVideo: (id: number) => Promise<void>
 }
 
-export function AdminProjectList({ proyectos, onEdit, onDelete, onDeleteVideo }: AdminProjectListProps) {
+export function AdminProjectList({ proyectos, puedeEliminar, onEdit, onDelete, onDeleteVideo }: AdminProjectListProps) {
   const [deleteId, setDeleteId] = useState<number | null>(null)
   const [deleteVideoId, setDeleteVideoId] = useState<number | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -44,7 +45,7 @@ export function AdminProjectList({ proyectos, onEdit, onDelete, onDeleteVideo }:
   }
 
   if (proyectos.length === 0) {
-    return <p className="border-y py-12 text-lg text-muted-foreground">Aún no hay proyectos. Crea el primero.</p>
+    return <p className="border-y py-12 text-lg text-muted-foreground">Aún no hay proyectos.</p>
   }
 
   return (
@@ -83,15 +84,17 @@ export function AdminProjectList({ proyectos, onEdit, onDelete, onDeleteVideo }:
                     Eliminar video
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-destructive hover:text-destructive"
-                  onClick={() => setDeleteId(proyecto.idProyecto)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Eliminar proyecto
-                </Button>
+                {puedeEliminar && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => setDeleteId(proyecto.idProyecto)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Eliminar proyecto
+                  </Button>
+                )}
               </div>
             </div>
           </li>

@@ -7,9 +7,10 @@ import { Navbar } from "@/components/navbar"
 import { AdminProjectForm } from "@/components/admin-project-form"
 import { CambiarContrasena } from "@/components/cambiar-contrasena"
 import { AdminProjectList } from "@/components/admin-project-list"
+import { AdminUsuarios } from "@/components/admin-usuarios"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
-import { isAdmin, getUser } from "@/lib/auth"
+import { getPermisos, getUser } from "@/lib/auth"
 import {
   getProyectosAdmin,
   createProyecto,
@@ -19,7 +20,7 @@ import {
   deleteProyecto,
 } from "@/lib/api"
 import type { Proyecto, CreateProyectoDto } from "@/lib/api"
-import { Loader2, Plus, ArrowLeft } from "lucide-react"
+import { Loader2, Plus, ArrowLeft, Users } from "lucide-react"
 
 export default function AdminPage() {
   const [proyectos, setProyectos] = useState<Proyecto[]>([])
@@ -27,6 +28,8 @@ export default function AdminPage() {
   const [editingProyecto, setEditingProyecto] = useState<Proyecto | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [showContrasena, setShowContrasena] = useState(false)
+  const [showUsuarios, setShowUsuarios] = useState(false)
+  const [permisos, setPermisos] = useState<ReturnType<typeof getPermisos>>(null)
   const router = useRouter()
   const { toast } = useToast()
 
@@ -36,7 +39,8 @@ export default function AdminPage() {
       router.replace("/login")
       return
     }
-    if (!isAdmin()) {
+    const actuales = getPermisos()
+    if (!actuales) {
       toast({
         title: "Acceso denegado",
         description: "No tienes permisos para acceder a esta página",
@@ -45,6 +49,7 @@ export default function AdminPage() {
       router.push("/")
       return
     }
+    setPermisos(actuales)
     loadProyectos()
   }, [router, toast])
 
@@ -135,19 +140,22 @@ export default function AdminPage() {
   }
 
   const ocultos = proyectos.filter((p) => p.disponibleProyecto === false).length
-  const enLista = !showForm && !editingProyecto && !showContrasena
+  const enLista = !showForm && !editingProyecto && !showContrasena && !showUsuarios
   const volver = () => {
     setShowForm(false)
     setEditingProyecto(null)
     setShowContrasena(false)
+    setShowUsuarios(false)
   }
   const titulo = showContrasena
     ? "Cambiar contraseña"
-    : editingProyecto
-      ? "Editar proyecto"
-      : showForm
-        ? "Nuevo proyecto"
-        : "Tus proyectos"
+    : showUsuarios
+      ? permisos?.rol === "ADMIN" ? "Usuarios" : "Trabajadores"
+      : editingProyecto
+        ? "Editar proyecto"
+        : showForm
+          ? "Nuevo proyecto"
+          : "Proyectos"
 
   return (
     <div className="min-h-screen pb-20">
@@ -175,15 +183,24 @@ export default function AdminPage() {
           {enLista && (
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button variant="outline" onClick={() => setShowContrasena(true)}>Cambiar contraseña</Button>
-              <Button onClick={() => setShowForm(true)}>
-                <Plus className="h-4 w-4" />
-                Nuevo proyecto
-              </Button>
+              {!!permisos?.agrega.length && (
+                <Button variant="outline" onClick={() => setShowUsuarios(true)}>
+                  <Users className="h-4 w-4" />
+                  {permisos.rol === "ADMIN" ? "Usuarios" : "Trabajadores"}
+                </Button>
+              )}
+              {permisos?.crear && (
+                <Button onClick={() => setShowForm(true)}>
+                  <Plus className="h-4 w-4" />
+                  Nuevo proyecto
+                </Button>
+              )}
             </div>
           )}
         </div>
 
         {showContrasena && <CambiarContrasena />}
+        {showUsuarios && permisos && <AdminUsuarios rol={permisos.rol} agrega={permisos.agrega} />}
         {(showForm || editingProyecto) && (
           <AdminProjectForm
             proyecto={editingProyecto || undefined}
@@ -194,6 +211,7 @@ export default function AdminPage() {
         {enLista && (
           <AdminProjectList
             proyectos={proyectos}
+            puedeEliminar={!!permisos?.eliminar}
             onEdit={setEditingProyecto}
             onDelete={handleDelete}
             onDeleteVideo={handleDeleteVideo}
