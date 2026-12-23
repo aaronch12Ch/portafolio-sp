@@ -61,16 +61,14 @@ export default function HomePage() {
 
       <main className="overflow-x-clip">
         <section className="@container flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-5 py-10 text-center sm:px-8">
-          <div className="h-24 w-24 overflow-hidden rounded-full ring-2 ring-primary ring-offset-4 ring-offset-background sm:h-28 sm:w-28">
-            <img
-              src="https://portafoliovideo.s3.us-east-1.amazonaws.com/videos/perfil.jpg"
-              alt="Aarón Córdova sonriendo, con lentes y camisa azul claro"
-              width={1848}
-              height={2521}
-              fetchPriority="high"
-              className="h-full w-full scale-[1.9] object-cover object-[50%_13%]"
-            />
-          </div>
+          <img
+            src="https://portafoliovideo.s3.us-east-1.amazonaws.com/videos/perfil.jpg"
+            alt="Aarón Córdova sonriendo, con lentes y camisa azul claro"
+            width={1848}
+            height={2521}
+            fetchPriority="high"
+            className="h-40 w-auto rounded-xl ring-2 ring-primary ring-offset-4 ring-offset-background sm:h-44"
+          />
           <Nombre3D />
           <PalabraRotativa
             inicio="Desarrollo software para"
