@@ -65,7 +65,7 @@ export function PalabraRotativa({ inicio, palabras, completa }: { inicio: string
 /** Banda de texto que se desplaza sin fin. Es decorativa: su contenido está en Tecnologías. */
 export function Cinta({ textos }: { textos: string[] }) {
   return (
-    <div aria-hidden="true" className="overflow-hidden border-y py-5 sm:py-7">
+    <div aria-hidden="true" className="overflow-hidden border-y bg-background py-5 sm:py-7">
       <div className="cinta flex w-max">
         {[0, 1].map((copia) => (
           <div key={copia} className="flex shrink-0">

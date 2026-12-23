@@ -54,6 +54,7 @@ export function crearEscena(contenedor: HTMLElement, movimiento: boolean): () =>
   const escala = TAMANO / letras.resolution
   const mallas: Mesh[] = []
   LINEAS.forEach((linea, fila) => {
+    const primera = mallas.length
     let x = 0
     for (const letra of linea) {
       const geometria = new ExtrudeGeometry(fuente.generateShapes(letra, TAMANO), {
@@ -70,6 +71,8 @@ export function crearEscena(contenedor: HTMLElement, movimiento: boolean): () =>
       grupo.add(malla)
       x += letras.glyphs[letra as keyof typeof letras.glyphs].ha * escala
     }
+    // Cada línea queda centrada sobre la otra
+    for (const malla of mallas.slice(primera)) malla.position.x -= x / 2
   })
 
   // Centra las letras para que el conjunto gire sobre su propio eje

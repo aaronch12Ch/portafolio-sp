@@ -7,29 +7,25 @@ import { cn } from "@/lib/utils"
 // Algunos proyectos internos no tienen sitio público y su enlace es solo una imagen
 const esImagen = (url: string) => /\.(jpe?g|png|webp|gif|svg|avif)(\?.*)?$/i.test(url)
 
-export function ProjectCard({ proyecto, principal = false }: { proyecto: Proyecto; principal?: boolean }) {
+/** Un proyecto sobre la línea central: tarjeta a un lado e imagen al otro. */
+export function ProjectCard({ proyecto, invertida }: { proyecto: Proyecto; invertida: boolean }) {
   const { nombreProyecto, descripcionProyecto, urlImagen, url, s3VideoKey } = proyecto
 
   return (
-    <article
-      className={cn(
-        "grid items-center gap-6",
-        principal ? "lg:grid-cols-[1.7fr_1fr] lg:gap-12" : "md:grid-cols-[1fr_1.3fr] md:gap-10 lg:gap-16",
-      )}
-    >
+    <article className="relative grid items-center gap-5 pl-9 lg:grid-cols-2 lg:gap-28 lg:pl-0">
+      <span
+        aria-hidden="true"
+        className="nodo absolute top-2 left-0 h-5 w-5 rounded-full border-4 border-background bg-primary ring-2 ring-primary lg:top-1/2 lg:left-1/2 lg:-mt-2.5 lg:-ml-2.5"
+      />
       <img
         src={urlImagen || "/placeholder.svg"}
         alt=""
         loading="lazy"
-        className="aparece h-auto max-h-[34rem] w-full rounded-lg bg-muted object-cover"
+        className={cn("aparece max-h-[24rem] w-full rounded-lg bg-muted object-cover", invertida && "lg:order-2")}
       />
-      <div>
-        <Titular
-          nivel="h3"
-          texto={nombreProyecto}
-          className={cn("leading-tight", principal ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl")}
-        />
-        <p className="mt-4 max-w-[62ch] leading-relaxed text-muted-foreground">{descripcionProyecto}</p>
+      <div className={cn("tarjeta rounded-lg border bg-card p-6 sm:p-8", invertida ? "desde-izquierda" : "desde-derecha")}>
+        <Titular nivel="h3" texto={nombreProyecto} className="text-2xl leading-tight sm:text-3xl" />
+        <p className="mt-4 leading-relaxed text-muted-foreground">{descripcionProyecto}</p>
         <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
           {!esImagen(url) && (
             <Button asChild variant="outline">

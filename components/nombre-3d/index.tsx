@@ -28,10 +28,10 @@ export function Nombre3D() {
   }, [movimiento])
 
   return (
-    <div className="relative aspect-[1.75] max-w-[42rem]">
+    <div className="relative aspect-[1.75] w-full max-w-[32rem]">
       <h1
         className={cn(
-          "absolute inset-0 flex flex-col justify-center text-[clamp(3.5rem,17cqw,8rem)] lg:text-[clamp(4rem,9cqw,8rem)] font-bold leading-[0.95]",
+          "absolute inset-0 flex flex-col justify-center text-[clamp(3.5rem,17cqw,7.5rem)] font-bold leading-[0.95]",
           listo && "opacity-0",
         )}
       >

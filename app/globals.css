@@ -140,6 +140,7 @@ html[data-movimiento="si"] {
   }
   .rotativa {
     display: grid;
+    justify-items: center;
     perspective: 600px;
   }
   .rotativa > span {
@@ -176,6 +177,31 @@ html[data-movimiento="si"] {
       animation-timeline: view();
       animation-range: entry 5% entry 75%;
     }
+    /* La línea de los proyectos se dibuja al bajar y las tarjetas llegan desde su lado */
+    .recorrido {
+      view-timeline: --recorrido block;
+    }
+    .recorrido .linea {
+      animation: dibujar linear both;
+      animation-timeline: --recorrido;
+      animation-range: cover 15% cover 80%;
+    }
+    .nodo {
+      animation: brotar linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 32%;
+    }
+    .tarjeta {
+      animation: llegar ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .desde-izquierda {
+      --desde: -4rem;
+    }
+    .desde-derecha {
+      --desde: 4rem;
+    }
   }
 }
 
@@ -203,6 +229,22 @@ html[data-movimiento="si"] {
 @keyframes ola {
   40% {
     transform: translateY(-0.22em) rotate(-4deg);
+  }
+}
+@keyframes dibujar {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes brotar {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes llegar {
+  from {
+    opacity: 0;
+    transform: translateX(var(--desde));
   }
 }
 @keyframes encender {
