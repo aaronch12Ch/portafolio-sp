@@ -96,6 +96,7 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
               required
               disabled={loading}
               placeholder="Nombre del proyecto"
+              maxLength={255}
             />
           </div>
 
@@ -109,7 +110,11 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
               disabled={loading}
               placeholder="Describe el proyecto"
               rows={4}
+              maxLength={500}
             />
+            <p className="text-sm text-muted-foreground text-right">
+              {formData.descripcionProyecto.length}/500
+            </p>
           </div>
 
           <div className="space-y-2">
@@ -122,6 +127,7 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
               required
               disabled={loading}
               placeholder="https://ejemplo.com/imagen.jpg"
+              maxLength={255}
               className={imageUrlError ? "border-red-500" : ""}
             />
             {imageUrlError && <p className="text-sm text-red-500">{imageUrlError}</p>}
@@ -140,6 +146,7 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
               required
               disabled={loading}
               placeholder="https://proyecto.com"
+              maxLength={255}
             />
           </div>
 
@@ -152,7 +159,7 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
               disabled={loading}
               className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500"
             />
-            <Label htmlFor="disponibleProyecto">Proyecto Disponible</Label>
+            <Label htmlFor="disponibleProyecto">Visible en el portafolio</Label>
           </div>
 
           {/* Video actual (si existe en modo edición) */}

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { ExternalLink, Video } from "lucide-react"
 import Image from "next/image"
 import type { Proyecto } from "@/lib/api"
+import { getVideoUrl } from "@/lib/config"
 import * as React from 'react'
 
 interface ProjectCardProps {
@@ -14,7 +15,7 @@ export function ProjectCard({ proyecto }: ProjectCardProps) {
   const [isHovered, setIsHovered] = React.useState(false)
   const videoKey = proyecto.s3VideoKey ?? null;
   const hasVideo = !!videoKey && videoKey.length > 0;
-  const videoUrl = hasVideo ? `https://portafoliovideo.s3.us-east-1.amazonaws.com/${videoKey}` : null;
+  const videoUrl = videoKey ? getVideoUrl(videoKey) : null;
 
   React.useEffect(() => {
     if (process.env.NODE_ENV === 'development') {

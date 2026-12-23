@@ -7,11 +7,15 @@ import { AdminProjectForm } from "@/components/admin-project-form"
 import { AdminProjectList } from "@/components/admin-project-list"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
-import { isAdmin, getUser, getToken } from "@/lib/auth"
+import { isAdmin, getUser } from "@/lib/auth"
 import {
-  getProyectosAdminAction,
-  deleteProyectoAction,
-} from "@/lib/server-actions"
+  getProyectosAdmin,
+  createProyecto,
+  updateProyecto,
+  uploadVideoToProyecto,
+  deleteVideoFromProyecto,
+  deleteProyecto,
+} from "@/lib/api"
 import type { Proyecto, CreateProyectoDto } from "@/lib/api"
 import { Loader2, Plus, ArrowLeft } from "lucide-react"
 
@@ -39,14 +43,11 @@ export default function AdminPage() {
 
   const loadProyectos = async () => {
     try {
-      const token = getToken()
-      if (!token) throw new Error("No hay token de autenticación")
-      const data = await getProyectosAdminAction(token)
-      setProyectos(data)
-    } catch (error) {
+      setProyectos(await getProyectosAdmin())
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: "No se pudieron cargar los proyectos",
+        description: error.message,
         variant: "destructive",
       })
     } finally {
@@ -54,67 +55,33 @@ export default function AdminPage() {
     }
   }
 
-  // ... (Tus funciones handleCreate, handleUpdate, handleDeleteVideo, handleDelete se mantienen igual)
-  // Las mantuve igual ya que la lógica de backend funciona, solo cambiaremos la UI.
-
-  const handleCreate = async (data: CreateProyectoDto & { videoFile?: File | null }) => {
+  // El proyecto y su video se guardan por separado. Si solo falla el video, el
+  // proyecto ya está guardado: se avisa sin repetir el formulario (evita duplicados).
+  const guardar = async (
+    { videoFile, ...datos }: CreateProyectoDto & { videoFile?: File | null },
+    guardarDatos: (datos: CreateProyectoDto) => Promise<Proyecto>,
+    mensajeExito: string,
+  ) => {
     try {
-      const token = getToken()
-      if (!token) throw new Error("No hay token de autenticación")
-      const { videoFile, ...proyectoData } = data
-      const createResponse = await fetch("https://portafolio-1-q45o.onrender.com/api/proyectos/admin", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(proyectoData),
-      })
-      if (!createResponse.ok) throw new Error("Error al crear proyecto")
-      const nuevoProyecto = await createResponse.json()
-      if (videoFile && nuevoProyecto.idProyecto) {
-        const formData = new FormData()
-        formData.append("video", videoFile)
-        await fetch(`https://portafolio-1-q45o.onrender.com/api/proyectos/admin/${nuevoProyecto.idProyecto}/video`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
-            body: formData,
-        })
-      }
-      toast({ title: "Éxito", description: "Proyecto creado correctamente" })
-      setShowForm(false)
-      loadProyectos()
-    } catch (error: any) {
-      toast({ title: "Error", description: error.message, variant: "destructive" })
-    }
-  }
-
-  const handleUpdate = async (data: CreateProyectoDto & { videoFile?: File | null }) => {
-    if (!editingProyecto?.idProyecto) return
-    try {
-      const token = getToken()
-      if (!token) throw new Error("No hay token de autenticación")
-      const { videoFile, ...proyectoData } = data
-      const updateResponse = await fetch(`https://portafolio-1-q45o.onrender.com/api/proyectos/admin/${editingProyecto.idProyecto}`, {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(proyectoData),
-        }
-      )
-      if (!updateResponse.ok) throw new Error("Error al actualizar")
+      const guardado = await guardarDatos(datos)
+      let errorVideo = ""
       if (videoFile) {
-        const formData = new FormData()
-        formData.append("video", videoFile)
-        await fetch(`https://portafolio-1-q45o.onrender.com/api/proyectos/admin/${editingProyecto.idProyecto}/video`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
-            body: formData,
-        })
+        try {
+          await uploadVideoToProyecto(guardado.idProyecto, videoFile)
+        } catch (error: any) {
+          errorVideo = error.message
+        }
       }
-      toast({ title: "Éxito", description: "Proyecto actualizado correctamente" })
+      if (errorVideo) {
+        toast({
+          title: "Proyecto guardado, pero el video no se subió",
+          description: errorVideo,
+          variant: "destructive",
+        })
+      } else {
+        toast({ title: "Éxito", description: mensajeExito })
+      }
+      setShowForm(false)
       setEditingProyecto(null)
       loadProyectos()
     } catch (error: any) {
@@ -122,11 +89,18 @@ export default function AdminPage() {
     }
   }
 
+  const handleCreate = (data: CreateProyectoDto & { videoFile?: File | null }) =>
+    guardar(data, createProyecto, "Proyecto creado correctamente")
+
+  const handleUpdate = async (data: CreateProyectoDto & { videoFile?: File | null }) => {
+    if (!editingProyecto) return
+    const id = editingProyecto.idProyecto
+    await guardar(data, (datos) => updateProyecto(id, datos), "Proyecto actualizado correctamente")
+  }
+
   const handleDelete = async (id: number) => {
     try {
-      const token = getToken()
-      if (!token) throw new Error("No hay token de autenticación")
-      await deleteProyectoAction(token, id)
+      await deleteProyecto(id)
       toast({ title: "Éxito", description: "Proyecto eliminado" })
       loadProyectos()
     } catch (error: any) {
@@ -136,12 +110,7 @@ export default function AdminPage() {
 
   const handleDeleteVideo = async (id: number) => {
     try {
-      const token = getToken()
-      if (!token) throw new Error("No hay token de autenticación")
-      await fetch(`https://portafolio-1-q45o.onrender.com/api/proyectos/admin/${id}/video`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
-      })
+      await deleteVideoFromProyecto(id)
       toast({ title: "Éxito", description: "Video eliminado" })
       loadProyectos()
     } catch (error: any) {

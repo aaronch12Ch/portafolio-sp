@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
-import { loginAction } from "@/lib/server-actions"
+import { login } from "@/lib/api"
 import { saveAuth } from "@/lib/auth"
 import { Loader2, ArrowLeft, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
@@ -37,7 +37,7 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
-      const response = await loginAction(correoUsuario, contrasena)
+      const response = await login(correoUsuario, contrasena)
 
       if (!response || !response.token) {
         throw new Error("No se recibió token de autenticación")
@@ -57,10 +57,7 @@ export default function LoginPage() {
 
       toast({
         title: "Error de autenticación",
-        description:
-          errorMessage.includes("Credenciales") || errorMessage.includes("inválidas")
-            ? "Usuario o contraseña incorrectos. Por favor verifica que estés usando el correo y contraseña correctos (respetando mayúsculas y minúsculas)."
-            : "No se pudo conectar con el servidor. Intenta más tarde.",
+        description: errorMessage,
         variant: "destructive",
       })
     } finally {

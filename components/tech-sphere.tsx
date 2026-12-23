@@ -18,6 +18,10 @@ export default function TechSphere() {
       mouse: any,
       particles: any[] = [];
 
+    let disposed = false;
+    let frameId = 0;
+    let cleanup = () => {};
+
     let mouseX = 0,
       mouseY = 0;
     let selectedLabel: any = null;
@@ -40,6 +44,8 @@ export default function TechSphere() {
 
     const init = async () => {
       const THREE = await import("three");
+      if (disposed || !containerRef.current) return;
+      const container = containerRef.current;
 
       scene = new THREE.Scene();
 
@@ -63,7 +69,7 @@ export default function TechSphere() {
       );
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setClearColor(0x000000, 0);
-      containerRef.current!.appendChild(renderer.domElement);
+      container.appendChild(renderer.domElement);
 
       raycaster = new THREE.Raycaster();
       mouse = new THREE.Vector2(-999, -999);
@@ -151,7 +157,7 @@ export default function TechSphere() {
         mouseX = (e.clientX / window.innerWidth) * 2 - 1;
         mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
 
-        const rect = containerRef.current!.getBoundingClientRect();
+        const rect = container.getBoundingClientRect();
         mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       };
@@ -163,8 +169,8 @@ export default function TechSphere() {
         mouseY = 0;
       };
 
-      containerRef.current!.addEventListener("mouseenter", onEnter);
-      containerRef.current!.addEventListener("mouseleave", onLeave);
+      container.addEventListener("mouseenter", onEnter);
+      container.addEventListener("mouseleave", onLeave);
 
       window.addEventListener("pointermove", onPointerMove);
 
@@ -184,7 +190,7 @@ export default function TechSphere() {
 
 
       const animate = () => {
-        requestAnimationFrame(animate);
+        frameId = requestAnimationFrame(animate);
 
         const time = Date.now() * 0.001;
 
@@ -224,16 +230,31 @@ export default function TechSphere() {
 
       animate();
 
-      return () => {
-        containerRef.current?.removeEventListener("mouseenter", onEnter);
-        containerRef.current?.removeEventListener("mouseleave", onLeave);
+      cleanup = () => {
+        cancelAnimationFrame(frameId);
+        container.removeEventListener("mouseenter", onEnter);
+        container.removeEventListener("mouseleave", onLeave);
         window.removeEventListener("pointerdown", onClick);
         window.removeEventListener("pointermove", onPointerMove);
+        labels.forEach((label) => {
+          label.material.map.dispose();
+          label.material.dispose();
+        });
+        particles.forEach((p) => {
+          p.geometry.dispose();
+          p.material.dispose();
+        });
         renderer.dispose();
+        renderer.domElement.remove();
       };
     };
 
     init();
+
+    return () => {
+      disposed = true;
+      cleanup();
+    };
   }, []);
 
   return (

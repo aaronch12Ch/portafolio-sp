@@ -1,6 +1,5 @@
-import { getToken } from "./auth"
-
-const API_BASE_URL = "https://portafolio-1-q45o.onrender.com/api"
+import { clearAuth, getToken } from "./auth"
+import { API_BASE_URL } from "./config"
 
 export interface Proyecto {
   idProyecto: number
@@ -17,138 +16,97 @@ export interface CreateProyectoDto {
   descripcionProyecto: string
   urlImagen: string
   url: string
-  disponibleProyecto: boolean  // Debe ser boolean, no opcional
+  disponibleProyecto: boolean
 }
 
-// Proyectos públicos
+// Convierte la respuesta de error del backend en un mensaje para el usuario
+async function mensajeDeError(response: Response): Promise<string> {
+  if (response.status === 403) return "No tienes permiso para realizar esta acción"
+  if (response.status === 413) return "El archivo es demasiado grande"
+  if (response.status >= 500) return "Ocurrió un error en el servidor. Intenta más tarde."
+
+  const texto = await response.text()
+  try {
+    // Errores de validación: { campo: mensaje }
+    const datos = JSON.parse(texto)
+    if (!("status" in datos)) return Object.values(datos).join(". ")
+  } catch {
+    if (texto) return texto
+  }
+  return "No se pudo completar la operación"
+}
+
+async function peticion(ruta: string, init?: RequestInit): Promise<Response> {
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${ruta}`, init)
+  } catch {
+    throw new Error("No se pudo conectar con el servidor. Intenta más tarde.")
+  }
+  if (!response.ok) throw new Error(await mensajeDeError(response))
+  return response
+}
+
+// Petición con el token de la sesión. Si el token venció, vuelve al login.
+async function peticionAdmin(ruta: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers)
+  headers.set("Authorization", `Bearer ${getToken()}`)
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${ruta}`, { ...init, headers })
+  } catch {
+    throw new Error("No se pudo conectar con el servidor. Intenta más tarde.")
+  }
+  if (response.status === 401) {
+    clearAuth()
+    window.location.href = "/login"
+    throw new Error("Tu sesión expiró. Inicia sesión de nuevo.")
+  }
+  if (!response.ok) throw new Error(await mensajeDeError(response))
+  return response
+}
+
+function json(method: string, datos: unknown): RequestInit {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  }
+}
+
 export async function getProyectosPublicos(): Promise<Proyecto[]> {
-  const response = await fetch(`${API_BASE_URL}/proyectos/todos`)
-  if (!response.ok) {
-    throw new Error("Error al cargar proyectos")
-  }
-  return response.json()
+  return (await peticion("/proyectos/todos")).json()
 }
 
-// Login
-export async function login(username: string, password: string) {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ username, password }),
-  })
-
-  if (!response.ok) {
-    throw new Error("Credenciales inválidas")
-  }
-
-  return response.json()
+// Se llama desde el navegador para que el backend vea la IP real del visitante:
+// el bloqueo por intentos fallidos se aplica por IP.
+export async function login(correoUsuario: string, contrasena: string): Promise<{ token: string }> {
+  return (await peticion("/auth/login", json("POST", { correoUsuario, contrasena }))).json()
 }
 
-// Proyectos admin (requiere autenticación)
 export async function getProyectosAdmin(): Promise<Proyecto[]> {
-  const token = getToken()
-  const response = await fetch(`${API_BASE_URL}/proyectos/admin`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    throw new Error("Error al cargar proyectos")
-  }
-
-  return response.json()
+  return (await peticionAdmin("/proyectos/admin")).json()
 }
 
-// Crear proyecto (sin video)
 export async function createProyecto(proyecto: CreateProyectoDto): Promise<Proyecto> {
-  const token = getToken()
-  const response = await fetch(`${API_BASE_URL}/proyectos/admin`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(proyecto),
-  })
-
-  if (!response.ok) {
-    throw new Error("Error al crear proyecto")
-  }
-
-  return response.json()
+  return (await peticionAdmin("/proyectos/admin", json("POST", proyecto))).json()
 }
 
-// Actualizar proyecto (sin video)
 export async function updateProyecto(idProyecto: number, proyecto: CreateProyectoDto): Promise<Proyecto> {
-  const token = getToken()
-  const response = await fetch(`${API_BASE_URL}/proyectos/admin/${idProyecto}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(proyecto),
-  })
-
-  if (!response.ok) {
-    throw new Error("Error al actualizar proyecto")
-  }
-
-  return response.json()
+  return (await peticionAdmin(`/proyectos/admin/${idProyecto}`, json("PUT", proyecto))).json()
 }
 
-// Subir video a un proyecto existente
 export async function uploadVideoToProyecto(idProyecto: number, videoFile: File): Promise<Proyecto> {
-  const token = getToken()
-  const formData = new FormData()
-  formData.append("video", videoFile)
-
-  const response = await fetch(`${API_BASE_URL}/proyectos/admin/${idProyecto}/video`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
-  })
-
-  if (!response.ok) {
-    throw new Error("Error al subir video")
-  }
-
-  return response.json()
+  const body = new FormData()
+  body.append("video", videoFile)
+  return (await peticionAdmin(`/proyectos/admin/${idProyecto}/video`, { method: "POST", body })).json()
 }
 
-// Eliminar video de un proyecto
 export async function deleteVideoFromProyecto(idProyecto: number): Promise<Proyecto> {
-  const token = getToken()
-  const response = await fetch(`${API_BASE_URL}/proyectos/admin/${idProyecto}/video`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    throw new Error("Error al eliminar video")
-  }
-
-  return response.json()
+  return (await peticionAdmin(`/proyectos/admin/${idProyecto}/video`, { method: "DELETE" })).json()
 }
 
-// Eliminar proyecto
 export async function deleteProyecto(idProyecto: number): Promise<void> {
-  const token = getToken()
-  const response = await fetch(`${API_BASE_URL}/proyectos/admin/${idProyecto}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  })
-
-  if (!response.ok) {
-    throw new Error("Error al eliminar proyecto")
-  }
+  await peticionAdmin(`/proyectos/admin/${idProyecto}`, { method: "DELETE" })
 }

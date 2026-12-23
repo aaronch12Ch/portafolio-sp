@@ -2,7 +2,7 @@
 import { ProjectCard } from "@/components/project-card"
 import type { Proyecto } from "@/lib/api"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 
 interface ProjectCarouselProps {
@@ -10,10 +10,9 @@ interface ProjectCarouselProps {
 }
 
 export function ProjectCarousel({ proyectos }: ProjectCarouselProps) {
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [currentPage, setCurrentPage] = useState(0)
   const [isMobile, setIsMobile] = useState(false)
   const [isAnimating, setIsAnimating] = useState(false)
-  const [direction, setDirection] = useState<'next' | 'prev'>('next')
   
   // Estados para touch/swipe
   const [touchStart, setTouchStart] = useState(0)
@@ -31,28 +30,39 @@ export function ProjectCarousel({ proyectos }: ProjectCarouselProps) {
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
+  // Se avanza por páginas. La última se ajusta para que nunca queden huecos.
+  const itemsPerPage = isMobile ? 1 : 3
+  const maxIndex = Math.max(0, proyectos.length - itemsPerPage)
+  const totalPages = Math.max(1, Math.ceil(proyectos.length / itemsPerPage))
+  const page = Math.min(currentPage, totalPages - 1)
+  const currentIndex = Math.min(page * itemsPerPage, maxIndex)
+
+  const goToPage = (nextPage: number) => {
+    if (isAnimating) return
+    setIsAnimating(true)
+    setCurrentPage((nextPage + totalPages) % totalPages)
+  }
+
+  const nextSlide = () => goToPage(page + 1)
+  const prevSlide = () => goToPage(page - 1)
+
+  useEffect(() => {
+    if (!isAnimating) return
+    const timer = setTimeout(() => setIsAnimating(false), 600)
+    return () => clearTimeout(timer)
+  }, [isAnimating])
+
   // Auto-play del carrusel
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (!isAnimating && !isDragging) {
-        setIsAnimating(true)
-        setDirection('next')
-        
-        setCurrentIndex((prev) => {
-          const itemsPerPage = window.innerWidth < 1024 ? 1 : 3
-          const maxIndex = proyectos.length - itemsPerPage
-          if (prev >= maxIndex) return 0
-          return prev + itemsPerPage
-        })
-
-        setTimeout(() => setIsAnimating(false), 600)
-      }
+    if (isAnimating || isDragging || totalPages <= 1) return
+    const timer = setTimeout(() => {
+      setIsAnimating(true)
+      setCurrentPage((page + 1) % totalPages)
     }, 5000)
+    return () => clearTimeout(timer)
+  }, [isAnimating, isDragging, page, totalPages])
 
-    return () => clearInterval(interval)
-  }, [isAnimating, isDragging, proyectos.length])
-
-  // Si hay 3 o menos proyectos, mostramos el grid normal
+  // Con 1 o 2 proyectos mostramos el grid normal
   if (proyectos.length <= 2) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -61,44 +71,6 @@ export function ProjectCarousel({ proyectos }: ProjectCarouselProps) {
         ))}
       </div>
     )
-  }
-
-  const itemsPerPage = isMobile ? 1 : 3
-  const maxIndex = proyectos.length - itemsPerPage
-
-  // Funciones de navegación
-  const nextSlide = useCallback(() => {
-    if (isAnimating) return
-    setIsAnimating(true)
-    setDirection('next')
-    
-    setCurrentIndex((prev) => {
-      if (prev >= maxIndex) return 0
-      return prev + itemsPerPage
-    })
-
-    setTimeout(() => setIsAnimating(false), 600)
-  }, [isAnimating, maxIndex, itemsPerPage])
-
-  const prevSlide = useCallback(() => {
-    if (isAnimating) return
-    setIsAnimating(true)
-    setDirection('prev')
-    
-    setCurrentIndex((prev) => {
-      if (prev <= 0) return maxIndex
-      return Math.max(0, prev - itemsPerPage)
-    })
-
-    setTimeout(() => setIsAnimating(false), 600)
-  }, [isAnimating, maxIndex, itemsPerPage])
-
-  const goToSlide = (index: number) => {
-    if (isAnimating) return
-    setIsAnimating(true)
-    setDirection(index > currentIndex ? 'next' : 'prev')
-    setCurrentIndex(index)
-    setTimeout(() => setIsAnimating(false), 600)
   }
 
   // Funciones para manejar touch/swipe
@@ -111,25 +83,7 @@ export function ProjectCarousel({ proyectos }: ProjectCarouselProps) {
     setTouchEnd(e.targetTouches[0].clientX)
   }
 
-  const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return
-    
-    const distance = touchStart - touchEnd
-    const isLeftSwipe = distance > 50
-    const isRightSwipe = distance < -50
-
-    if (isLeftSwipe) {
-      nextSlide()
-    }
-    
-    if (isRightSwipe) {
-      prevSlide()
-    }
-
-    setTouchStart(0)
-    setTouchEnd(0)
-    setIsDragging(false)
-  }
+  const handleTouchEnd = () => handleMouseUp()
 
   // Funciones para mouse drag en desktop
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -170,8 +124,6 @@ export function ProjectCarousel({ proyectos }: ProjectCarouselProps) {
     setTouchStart(0)
     setTouchEnd(0)
   }
-
-  const totalDots = isMobile ? proyectos.length : Math.ceil(proyectos.length / 3)
 
   return (
     <div className="relative group">
@@ -245,23 +197,20 @@ export function ProjectCarousel({ proyectos }: ProjectCarouselProps) {
 
       {/* Indicadores de puntos con animación */}
       <div className="flex justify-center gap-2 mt-8">
-        {Array.from({ length: totalDots }).map((_, i) => {
-          const dotIndex = isMobile ? i : i * 3
-          const isActive = isMobile
-            ? currentIndex === i
-            : Math.floor(currentIndex / 3) === i
+        {Array.from({ length: totalPages }).map((_, i) => {
+          const isActive = page === i
 
           return (
             <button
               key={i}
-              onClick={() => goToSlide(dotIndex)}
+              onClick={() => goToPage(i)}
               disabled={isAnimating}
               className={`h-2 rounded-full transition-all duration-500 ease-out ${
                 isActive
                   ? "w-8 bg-primary-foreground shadow-lg shadow-primary-foreground/50"
                   : "w-2 bg-primary-foreground/30 hover:bg-primary-foreground/60 hover:scale-125"
               } disabled:opacity-50`}
-              aria-label={`Ir al proyecto ${i + 1}`}
+              aria-label={`Ir a la página ${i + 1}`}
             />
           )
         })}

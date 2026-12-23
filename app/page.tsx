@@ -5,7 +5,7 @@ import TechSphere from "@/components/tech-sphere"
 import { AutoLogout } from "@/components/auto-logout"
 import { ProjectCarousel } from "@/components/project-carousel"
 import { WelcomeScreen } from "@/components/welcome-screen"
-import type { Proyecto } from "@/lib/api"
+import { getProyectosPublicos, type Proyecto } from "@/lib/api"
 import { Phone, Mails, Linkedin, Users, GitBranch, Rocket, FileText } from "lucide-react"
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
@@ -31,13 +31,17 @@ const colaboracion = [
 
 export default function HomePage() {
   const [proyectos, setProyectos] = useState<Proyecto[]>([])
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando")
 
   useEffect(() => {
     async function fetchProyectos() {
       try {
-        const response = await fetch("https://portafolio-1-q45o.onrender.com/api/proyectos/todos")
-        if (response.ok) setProyectos(await response.json())
-      } catch (e) { console.error(e) }
+        setProyectos(await getProyectosPublicos())
+        setEstado("listo")
+      } catch (e) {
+        console.error(e)
+        setEstado("error")
+      }
     }
     fetchProyectos()
   }, [])
@@ -121,7 +125,11 @@ export default function HomePage() {
           </motion.h2>
           <div className="w-full">{proyectos.length > 0
           ? <ProjectCarousel proyectos={proyectos} />
-          : <p className="opacity-70">Cargando proyectos...</p>
+          : <p className="opacity-70">
+              {estado === "cargando" && "Cargando proyectos... La primera carga puede tardar un par de minutos."}
+              {estado === "error" && "No se pudieron cargar los proyectos. Recarga la página para intentarlo de nuevo."}
+              {estado === "listo" && "Aún no hay proyectos publicados."}
+            </p>
           }
         </div>
         </div>
