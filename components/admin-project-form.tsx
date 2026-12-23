@@ -62,7 +62,6 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
   const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null
     setVideoFile(file)
-    console.log("[Form] Archivo de video seleccionado:", file?.name)
   }
 
   const handleRemoveVideo = () => {
@@ -70,7 +69,6 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
     // Limpiar el input file
     const input = document.getElementById("videoFile") as HTMLInputElement
     if (input) input.value = ""
-    console.log("[Form] Archivo de video removido")
   }
 
   const handleDisponibleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

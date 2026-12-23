@@ -3,7 +3,7 @@
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "https://portafolio-1-q45o.onrender.com/api"
 
-const VIDEO_BASE_URL = "https://portafoliovideo.s3.us-east-1.amazonaws.com"
+export const VIDEO_BASE_URL = "https://portafoliovideo.s3.us-east-1.amazonaws.com"
 
 export function getVideoUrl(s3VideoKey: string): string {
   return `${VIDEO_BASE_URL}/${s3VideoKey.split("/").map(encodeURIComponent).join("/")}`

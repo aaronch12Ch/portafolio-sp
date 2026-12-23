@@ -1,88 +1,62 @@
-// Función para decodificar JWT sin librerías externas
-function decodeJWT(token: string) {
+// La sesión se guarda en sessionStorage: solo vive en esta pestaña y se borra al
+// cerrarla. El rol se usa para mostrar u ocultar el panel; quien autoriza cada
+// operación es siempre el backend.
+const CLAVE_TOKEN = "token"
+
+interface DatosToken {
+  sub?: string
+  roles?: string
+  exp?: number
+}
+
+function decodeJWT(token: string): DatosToken | null {
   try {
-    const base64Url = token.split(".")[1]
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/")
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join(""),
-    )
-    return JSON.parse(jsonPayload)
-  } catch (error) {
-    console.error("[v0] Error decoding JWT:", error)
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+    return JSON.parse(new TextDecoder().decode(bytes))
+  } catch {
     return null
   }
 }
 
-// Guardar autenticación en localStorage
+// Las versiones anteriores guardaban la sesión en localStorage
+function borrarSesionAnterior() {
+  for (const clave of ["token", "userEmail", "userRole"]) localStorage.removeItem(clave)
+}
+
 export function saveAuth(token: string) {
-  if (typeof window === "undefined") return
-
-  const decoded = decodeJWT(token)
-
-  if (decoded) {
-    localStorage.setItem("token", token)
-    localStorage.setItem("userEmail", decoded.sub || "")
-    localStorage.setItem("userRole", decoded.roles || "")
-  }
-}
-
-// Obtener token
-export function getToken(): string | null {
-  if (typeof window === "undefined") return null
-  return localStorage.getItem("token")
-}
-
-// Obtener rol del usuario
-export function getUserRole(): string | null {
-  if (typeof window === "undefined") return null
-  return localStorage.getItem("userRole")
-}
-
-// Obtener email del usuario
-export function getUserEmail(): string | null {
-  if (typeof window === "undefined") return null
-  return localStorage.getItem("userEmail")
-}
-
-// Verificar si el usuario está autenticado
-export function isAuthenticated(): boolean {
-  return !!getToken()
-}
-
-// Verificar si el usuario es admin o jefe
-export function isAdmin(): boolean {
-  const role = getUserRole()
-  return role === "ADMIN" || role === "JEFE"
-}
-
-// Cerrar sesión
-export function logout() {
-  if (typeof window === "undefined") return
-
-  localStorage.removeItem("token")
-  localStorage.removeItem("userEmail")
-  localStorage.removeItem("userRole")
-}
-
-export function getUser() {
-  if (typeof window === "undefined") return null
-
-  const token = getToken()
-  const email = getUserEmail()
-  const role = getUserRole()
-
-  if (!token) return null
-
-  return {
-    username: email,
-    email: email,
-    role: role,
-  }
+  if (!decodeJWT(token)) throw new Error("El servidor devolvió una sesión no válida")
+  borrarSesionAnterior()
+  sessionStorage.setItem(CLAVE_TOKEN, token)
 }
 
 export function clearAuth() {
-  logout()
+  if (typeof window === "undefined") return
+  borrarSesionAnterior()
+  sessionStorage.removeItem(CLAVE_TOKEN)
+}
+
+// Devuelve null si no hay sesión o si el token ya venció
+export function getToken(): string | null {
+  if (typeof window === "undefined") return null
+  const token = sessionStorage.getItem(CLAVE_TOKEN)
+  if (!token) return null
+  const datos = decodeJWT(token)
+  if (!datos?.exp || datos.exp * 1000 <= Date.now()) {
+    clearAuth()
+    return null
+  }
+  return token
+}
+
+export function getUser(): { username: string; roles: string[] } | null {
+  const token = getToken()
+  const datos = token && decodeJWT(token)
+  if (!datos) return null
+  return { username: datos.sub || "", roles: (datos.roles || "").split(",") }
+}
+
+export function isAdmin(): boolean {
+  const roles = getUser()?.roles ?? []
+  return roles.includes("ADMIN") || roles.includes("JEFE")
 }

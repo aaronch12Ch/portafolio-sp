@@ -19,7 +19,9 @@ export interface CreateProyectoDto {
   disponibleProyecto: boolean
 }
 
-// Convierte la respuesta de error del backend en un mensaje para el usuario
+// Convierte la respuesta de error del backend en un mensaje para el usuario.
+// Entiende ProblemDetail ({ status, detail, errores }) y el formato anterior
+// (texto plano o { campo: mensaje }).
 async function mensajeDeError(response: Response): Promise<string> {
   if (response.status === 403) return "No tienes permiso para realizar esta acción"
   if (response.status === 413) return "El archivo es demasiado grande"
@@ -27,9 +29,10 @@ async function mensajeDeError(response: Response): Promise<string> {
 
   const texto = await response.text()
   try {
-    // Errores de validación: { campo: mensaje }
     const datos = JSON.parse(texto)
-    if (!("status" in datos)) return Object.values(datos).join(". ")
+    const errores = datos.errores ?? ("status" in datos ? {} : datos)
+    const mensaje = Object.values(errores).join(". ") || datos.detail
+    if (mensaje) return mensaje
   } catch {
     if (texto) return texto
   }
@@ -83,6 +86,10 @@ export async function getProyectosPublicos(): Promise<Proyecto[]> {
 // el bloqueo por intentos fallidos se aplica por IP.
 export async function login(correoUsuario: string, contrasena: string): Promise<{ token: string }> {
   return (await peticion("/auth/login", json("POST", { correoUsuario, contrasena }))).json()
+}
+
+export async function cambiarContrasena(contrasenaActual: string, contrasenaNueva: string): Promise<void> {
+  await peticionAdmin("/auth/contrasena", json("PUT", { contrasenaActual, contrasenaNueva }))
 }
 
 export async function getProyectosAdmin(): Promise<Proyecto[]> {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import { AdminProjectForm } from "@/components/admin-project-form"
+import { CambiarContrasena } from "@/components/cambiar-contrasena"
 import { AdminProjectList } from "@/components/admin-project-list"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -17,19 +18,24 @@ import {
   deleteProyecto,
 } from "@/lib/api"
 import type { Proyecto, CreateProyectoDto } from "@/lib/api"
-import { Loader2, Plus, ArrowLeft } from "lucide-react"
+import { Loader2, Plus, ArrowLeft, KeyRound } from "lucide-react"
 
 export default function AdminPage() {
   const [proyectos, setProyectos] = useState<Proyecto[]>([])
   const [loading, setLoading] = useState(true)
   const [editingProyecto, setEditingProyecto] = useState<Proyecto | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [showContrasena, setShowContrasena] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
 
   useEffect(() => {
     const user = getUser()
-    if (!user || !isAdmin()) {
+    if (!user) {
+      router.replace("/login")
+      return
+    }
+    if (!isAdmin()) {
       toast({
         title: "Acceso denegado",
         description: "No tienes permisos para acceder a esta página",
@@ -131,7 +137,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-background pb-20">
       <Navbar />
 
-      <main className="container mx-auto px-4 py-8 md:py-12">
+      <main className="container mx-auto px-4 pt-24 pb-8 md:pb-12">
         <div className="max-w-5xl mx-auto">
           
           {/* HEADER RESPONSIVO */}
@@ -145,18 +151,28 @@ export default function AdminPage() {
               </p>
             </div>
 
-            {!showForm && !editingProyecto ? (
-              <Button 
-                onClick={() => setShowForm(true)} 
-                className="w-full md:w-auto rounded-xl h-12 md:h-10 shadow-lg transition-all active:scale-95"
-              >
-                <Plus className="h-5 w-5 mr-2" />
-                Nuevo Proyecto
-              </Button>
+            {!showForm && !editingProyecto && !showContrasena ? (
+              <div className="flex flex-col md:flex-row gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowContrasena(true)}
+                  className="w-full md:w-auto rounded-xl h-12 md:h-10"
+                >
+                  <KeyRound className="h-4 w-4 mr-2" />
+                  Cambiar contraseña
+                </Button>
+                <Button 
+                  onClick={() => setShowForm(true)} 
+                  className="w-full md:w-auto rounded-xl h-12 md:h-10 shadow-lg transition-all active:scale-95"
+                >
+                  <Plus className="h-5 w-5 mr-2" />
+                  Nuevo Proyecto
+                </Button>
+              </div>
             ) : (
               <Button 
                 variant="ghost" 
-                onClick={() => { setShowForm(false); setEditingProyecto(null); }}
+                onClick={() => { setShowForm(false); setEditingProyecto(null); setShowContrasena(false); }}
                 className="w-fit"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -183,8 +199,15 @@ export default function AdminPage() {
               </div>
             )}
 
+            {showContrasena && (
+              <div className="bg-card border rounded-3xl p-4 md:p-8 shadow-sm">
+                <h2 className="text-xl font-bold mb-6">Cambiar contraseña</h2>
+                <CambiarContrasena />
+              </div>
+            )}
+
             {/* LISTA DE PROYECTOS */}
-            {!showForm && !editingProyecto && (
+            {!showForm && !editingProyecto && !showContrasena && (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <div className="flex items-center justify-between mb-6">
                    <h2 className="text-xl font-bold">Tus Proyectos ({proyectos.length})</h2>

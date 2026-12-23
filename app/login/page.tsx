@@ -89,6 +89,7 @@ export default function LoginPage() {
                 <Input
                   id="correoUsuario"
                   type="email"
+                  autoComplete="username"
                   placeholder="ejemplo@gmail.com"
                   value={correoUsuario}
                   onChange={(e) => setCorreoUsuario(e.target.value)}
@@ -102,6 +103,7 @@ export default function LoginPage() {
                   <Input
                     id="contrasena"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     placeholder="Ingresa tu contraseña"
                     value={contrasena}
                     onChange={(e) => setContrasena(e.target.value)}
