@@ -61,7 +61,7 @@ export default function HomePage() {
 
       <main className="overflow-x-clip">
         <section className="@container flex min-h-[calc(100svh-4rem)] flex-col items-center justify-center px-5 py-10 text-center sm:px-8">
-          <div className="h-32 w-32 overflow-hidden rounded-full ring-2 ring-primary ring-offset-4 ring-offset-background sm:h-36 sm:w-36">
+          <div className="h-24 w-24 overflow-hidden rounded-full ring-2 ring-primary ring-offset-4 ring-offset-background sm:h-28 sm:w-28">
             <img
               src="https://portafoliovideo.s3.us-east-1.amazonaws.com/videos/perfil.jpg"
               alt="Aarón Córdova sonriendo, con lentes y camisa azul claro"
