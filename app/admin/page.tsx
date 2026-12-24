@@ -8,6 +8,7 @@ import { AdminProjectForm } from "@/components/admin-project-form"
 import { CambiarContrasena } from "@/components/cambiar-contrasena"
 import { AdminProjectList } from "@/components/admin-project-list"
 import { AdminHistorial } from "@/components/admin-historial"
+import { AdminPapelera } from "@/components/admin-papelera"
 import { AdminUsuarios } from "@/components/admin-usuarios"
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
@@ -22,7 +23,7 @@ import {
   deleteProyecto,
 } from "@/lib/api"
 import type { Proyecto, CreateProyectoDto } from "@/lib/api"
-import { Loader2, Plus, ArrowLeft, History, Users } from "lucide-react"
+import { Loader2, Plus, ArrowLeft, History, Trash2, Users } from "lucide-react"
 
 export default function AdminPage() {
   const [proyectos, setProyectos] = useState<Proyecto[]>([])
@@ -32,6 +33,7 @@ export default function AdminPage() {
   const [showContrasena, setShowContrasena] = useState(false)
   const [showUsuarios, setShowUsuarios] = useState(false)
   const [showHistorial, setShowHistorial] = useState(false)
+  const [showPapelera, setShowPapelera] = useState(false)
   const [permisos, setPermisos] = useState<ReturnType<typeof getPermisos>>(null)
   const router = useRouter()
   const { toast } = useToast()
@@ -121,7 +123,7 @@ export default function AdminPage() {
   const handleDelete = async (id: number) => {
     try {
       await deleteProyecto(id)
-      toast({ title: "Éxito", description: "Proyecto eliminado" })
+      toast({ title: "Éxito", description: "Proyecto enviado a la papelera" })
       trasCambio()
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" })
@@ -148,13 +150,14 @@ export default function AdminPage() {
   }
 
   const ocultos = proyectos.filter((p) => p.disponibleProyecto === false).length
-  const enLista = !showForm && !editingProyecto && !showContrasena && !showUsuarios && !showHistorial
+  const enLista = !showForm && !editingProyecto && !showContrasena && !showUsuarios && !showHistorial && !showPapelera
   const volver = () => {
     setShowForm(false)
     setEditingProyecto(null)
     setShowContrasena(false)
     setShowUsuarios(false)
     setShowHistorial(false)
+    setShowPapelera(false)
   }
   const titulo = showContrasena
     ? "Cambiar contraseña"
@@ -162,11 +165,13 @@ export default function AdminPage() {
       ? permisos?.rol === "ADMIN" ? "Usuarios" : "Trabajadores"
       : showHistorial
         ? "Historial"
-        : editingProyecto
-          ? "Editar proyecto"
-          : showForm
-            ? "Nuevo proyecto"
-            : "Proyectos"
+        : showPapelera
+          ? "Papelera"
+          : editingProyecto
+            ? "Editar proyecto"
+            : showForm
+              ? "Nuevo proyecto"
+              : "Proyectos"
 
   return (
     <div className="min-h-screen pb-20">
@@ -206,6 +211,12 @@ export default function AdminPage() {
                   Historial
                 </Button>
               )}
+              {permisos?.eliminar && (
+                <Button variant="outline" onClick={() => setShowPapelera(true)}>
+                  <Trash2 className="h-4 w-4" />
+                  Papelera
+                </Button>
+              )}
               {permisos?.crear && (
                 <Button onClick={() => setShowForm(true)}>
                   <Plus className="h-4 w-4" />
@@ -219,6 +230,7 @@ export default function AdminPage() {
         {showContrasena && <CambiarContrasena />}
         {showUsuarios && permisos && <AdminUsuarios rol={permisos.rol} agrega={permisos.agrega} />}
         {showHistorial && permisos && <AdminHistorial rol={permisos.rol} />}
+        {showPapelera && permisos?.eliminar && <AdminPapelera onRestaurado={trasCambio} />}
         {(showForm || editingProyecto) && (
           <AdminProjectForm
             proyecto={editingProyecto || undefined}

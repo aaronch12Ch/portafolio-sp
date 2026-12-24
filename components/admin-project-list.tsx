@@ -104,11 +104,11 @@ export function AdminProjectList({ proyectos, puedeEliminar, onEdit, onDelete, o
       <AlertDialog open={deleteId !== null || deleteVideoId !== null} onOpenChange={cerrarDialogo}>
         <AlertDialogContent >
           <AlertDialogHeader>
-            <AlertDialogTitle>{deleteVideoId !== null ? "¿Eliminar el video?" : "¿Eliminar el proyecto?"}</AlertDialogTitle>
+            <AlertDialogTitle>{deleteVideoId !== null ? "¿Eliminar el video?" : "¿Enviar el proyecto a la papelera?"}</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteVideoId !== null
                 ? "El video se borra para siempre. El proyecto se conserva."
-                : "El proyecto se borra para siempre y deja de verse en tu portafolio."}
+                : "Deja de verse en tu portafolio. Puedes restaurarlo desde la papelera cuando quieras."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -118,7 +118,7 @@ export function AdminProjectList({ proyectos, puedeEliminar, onEdit, onDelete, o
               disabled={deleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleting ? "Eliminando..." : deleteVideoId !== null ? "Eliminar video" : "Eliminar proyecto"}
+              {deleting ? "Eliminando..." : deleteVideoId !== null ? "Eliminar video" : "Enviar a la papelera"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -10,6 +10,8 @@ export interface Proyecto {
   url: string
   disponibleProyecto?: boolean
   s3VideoKey?: string | null
+  // Solo en la papelera
+  eliminadoEn?: string | null
 }
 
 export interface CreateProyectoDto {
@@ -245,6 +247,19 @@ export async function deleteVideoFromProyecto(idProyecto: number): Promise<Proye
   return (await peticionAdmin(`/proyectos/admin/${idProyecto}/video`, { method: "DELETE" })).json()
 }
 
+// Lo envía a la papelera
 export async function deleteProyecto(idProyecto: number): Promise<void> {
   await peticionAdmin(`/proyectos/admin/${idProyecto}`, { method: "DELETE" })
+}
+
+export async function getPapelera(): Promise<Proyecto[]> {
+  return (await peticionAdmin("/proyectos/admin/papelera")).json()
+}
+
+export async function restaurarProyecto(idProyecto: number): Promise<void> {
+  await peticionAdmin(`/proyectos/admin/papelera/${idProyecto}/restaurar`, { method: "POST" })
+}
+
+export async function eliminarParaSiempre(idProyecto: number): Promise<void> {
+  await peticionAdmin(`/proyectos/admin/papelera/${idProyecto}`, { method: "DELETE" })
 }

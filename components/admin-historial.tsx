@@ -12,7 +12,9 @@ function queHizo(e: Entrada) {
   switch (e.accion) {
     case "PROYECTO_CREADO": return <>creó el proyecto {nombre}</>
     case "PROYECTO_EDITADO": return <>modificó el proyecto {nombre}</>
-    case "PROYECTO_ELIMINADO": return <>eliminó el proyecto {nombre}</>
+    case "PROYECTO_A_PAPELERA": return <>envió a la papelera el proyecto {nombre}</>
+    case "PROYECTO_RESTAURADO": return <>restauró el proyecto {nombre}</>
+    case "PROYECTO_ELIMINADO": return <>borró para siempre el proyecto {nombre}</>
     case "VIDEO_SUBIDO": return <>subió un video a {nombre}</>
     case "VIDEO_QUITADO": return <>quitó el video de {nombre}</>
     case "USUARIO_INVITADO": return <>invitó a {nombre}</>
