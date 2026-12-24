@@ -7,9 +7,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { guardadoPor } from "@/components/borrador-pendiente"
+import { CampoImagen, type OrigenImagen } from "@/components/campo-imagen"
 import { VideoDisplay } from "@/components/VideoDisplay"
 import { Loader2, Upload, X } from "lucide-react"
-import type { Proyecto, CreateProyectoDto } from "@/lib/api"
+import { subirImagen, type Proyecto, type CreateProyectoDto } from "@/lib/api"
+import { esImagenPropia } from "@/lib/config"
 
 interface AdminProjectFormProps {
   proyecto?: Proyecto
@@ -30,6 +32,10 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
     disponibleProyecto: inicial?.disponibleProyecto ?? true,
   })
   const [imageUrlError, setImageUrlError] = useState("")
+  const [imagen, setImagen] = useState<File | null>(null)
+  const [origenImagen, setOrigenImagen] = useState<OrigenImagen>(
+    inicial && esImagenPropia(inicial.urlImagen) ? "archivo" : "enlace",
+  )
 
   // El video no espera: se publica al subirlo. En un proyecto oculto nadie lo ve todavía.
   const videoImpideBorrador = !!videoFile && !!proyecto && proyecto.disponibleProyecto !== false
@@ -47,9 +53,22 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
     setImageUrlError("")
     setLoading(true)
     try {
+      let urlImagen = formData.urlImagen
+      if (origenImagen === "archivo" && imagen) {
+        try {
+          urlImagen = await subirImagen(imagen)
+        } catch (error) {
+          setImageUrlError((error as Error).message)
+          return
+        }
+        // Ya está subida: si falla lo que sigue, al reintentar no se sube otra vez
+        setFormData((previos) => ({ ...previos, urlImagen }))
+        setImagen(null)
+      }
       // Enviar datos del proyecto + archivo de video (si existe)
       await onSubmit({
         ...formData,
+        urlImagen,
         videoFile: videoFile,
       }, borrador)
     } finally {
@@ -122,24 +141,17 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
             </p>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="urlImagen">URL de Imagen</Label>
-            <Input
-              id="urlImagen"
-              type="url"
-              value={formData.urlImagen}
-              onChange={(e) => handleImageUrlChange(e.target.value)}
-              required
-              disabled={loading}
-              placeholder="https://ejemplo.com/imagen.jpg"
-              maxLength={255}
-              className={imageUrlError ? "border-red-500" : ""}
-            />
-            {imageUrlError && <p className="text-sm text-red-500">{imageUrlError}</p>}
-            <p className="text-sm text-muted-foreground">
-              Ingresa la URL completa de una imagen (debe comenzar con http:// o https://)
-            </p>
-          </div>
+          <CampoImagen
+            origen={origenImagen}
+            url={formData.urlImagen}
+            archivo={imagen}
+            error={imageUrlError}
+            disabled={loading}
+            onOrigen={setOrigenImagen}
+            onUrl={handleImageUrlChange}
+            onArchivo={setImagen}
+            onError={setImageUrlError}
+          />
 
           <div className="space-y-2">
             <Label htmlFor="url">Enlace del Proyecto</Label>

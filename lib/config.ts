@@ -8,3 +8,8 @@ export const VIDEO_BASE_URL = "https://portafoliovideo.s3.us-east-1.amazonaws.co
 export function getVideoUrl(s3VideoKey: string): string {
   return `${VIDEO_BASE_URL}/${s3VideoKey.split("/").map(encodeURIComponent).join("/")}`
 }
+
+// Subida desde el panel, no un enlace a otro sitio
+export function esImagenPropia(url: string): boolean {
+  return url.startsWith(`${VIDEO_BASE_URL}/imagenes/`)
+}

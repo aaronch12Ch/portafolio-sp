@@ -280,6 +280,13 @@ export async function updateProyecto(idProyecto: number, proyecto: CreateProyect
   return (await peticionAdmin(`/proyectos/admin/${idProyecto}`, json("PUT", proyecto))).json()
 }
 
+// Guarda la imagen en AWS y devuelve su dirección, que se usa como la de cualquier otra imagen
+export async function subirImagen(imagen: File): Promise<string> {
+  const body = new FormData()
+  body.append("imagen", imagen)
+  return (await (await peticionAdmin("/proyectos/admin/imagen", { method: "POST", body })).json()).url
+}
+
 export async function uploadVideoToProyecto(idProyecto: number, videoFile: File): Promise<Proyecto> {
   const body = new FormData()
   body.append("video", videoFile)
