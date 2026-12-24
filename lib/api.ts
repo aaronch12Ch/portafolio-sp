@@ -109,7 +109,7 @@ export async function getProyectosPublicos(init?: RequestInit): Promise<Proyecto
 // con null, el navegador carga los proyectos por su cuenta.
 export async function getProyectosGuardados(): Promise<Proyecto[] | null> {
   try {
-    return await getProyectosPublicos({ next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) })
+    return await getProyectosPublicos({ next: { revalidate: 300, tags: ["proyectos"] }, signal: AbortSignal.timeout(3000) })
   } catch {
     return null
   }
@@ -182,6 +182,18 @@ export function cerrarSesion(): void {
 
 export async function cambiarContrasena(contrasenaActual: string, contrasenaNueva: string): Promise<void> {
   await peticionAdmin("/auth/contrasena", json("PUT", { contrasenaActual, contrasenaNueva }))
+}
+
+// Tras guardar un cambio: renueva la copia de la portada ahora que el backend está despierto.
+// Si falla, se renueva sola con las visitas.
+export async function actualizarCopia(): Promise<void> {
+  try {
+    await fetch("/api/copia", { method: "POST" })
+    // Pedir la portada hace que el servidor traiga la copia nueva
+    await fetch("/", { cache: "no-store" })
+  } catch {
+    // El cambio ya está guardado; no hay nada que avisar
+  }
 }
 
 export async function getProyectosAdmin(): Promise<Proyecto[]> {

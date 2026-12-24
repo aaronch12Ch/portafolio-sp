@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { useToast } from "@/hooks/use-toast"
 import { getPermisos, getUser } from "@/lib/auth"
 import {
+  actualizarCopia,
   getProyectosAdmin,
   createProyecto,
   updateProyecto,
@@ -67,6 +68,11 @@ export default function AdminPage() {
     }
   }
 
+  const trasCambio = () => {
+    loadProyectos()
+    actualizarCopia()
+  }
+
   // El proyecto y su video se guardan por separado. Si solo falla el video, el
   // proyecto ya está guardado: se avisa sin repetir el formulario (evita duplicados).
   const guardar = async (
@@ -95,7 +101,7 @@ export default function AdminPage() {
       }
       setShowForm(false)
       setEditingProyecto(null)
-      loadProyectos()
+      trasCambio()
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" })
     }
@@ -114,7 +120,7 @@ export default function AdminPage() {
     try {
       await deleteProyecto(id)
       toast({ title: "Éxito", description: "Proyecto eliminado" })
-      loadProyectos()
+      trasCambio()
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" })
     }
@@ -124,7 +130,7 @@ export default function AdminPage() {
     try {
       await deleteVideoFromProyecto(id)
       toast({ title: "Éxito", description: "Video eliminado" })
-      loadProyectos()
+      trasCambio()
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" })
     }
