@@ -14,6 +14,9 @@ function queHizo(e: Entrada) {
   switch (e.accion) {
     case "PROYECTO_CREADO": return <>creó el proyecto {nombre}</>
     case "PROYECTO_EDITADO": return <>modificó el proyecto {nombre}</>
+    case "BORRADOR_GUARDADO": return <>guardó un borrador de {nombre}, sin publicarlo</>
+    case "BORRADOR_PUBLICADO": return <>publicó el borrador de {nombre}</>
+    case "BORRADOR_DESCARTADO": return <>descartó el borrador de {nombre}</>
     case "PROYECTO_A_PAPELERA": return <>envió a la papelera el proyecto {nombre}</>
     case "PROYECTO_RESTAURADO": return <>restauró el proyecto {nombre}</>
     case "PROYECTO_ELIMINADO": return <>borró para siempre el proyecto {nombre}</>
@@ -53,6 +56,9 @@ const FILTROS: { tipo?: TipoHistorial; texto: string }[] = [
 const ACCIONES: { valor: string; tipo: TipoHistorial; texto: string }[] = [
   { valor: "PROYECTO_CREADO", tipo: "PROYECTO", texto: "Proyecto creado" },
   { valor: "PROYECTO_EDITADO", tipo: "PROYECTO", texto: "Proyecto modificado" },
+  { valor: "BORRADOR_GUARDADO", tipo: "PROYECTO", texto: "Borrador guardado" },
+  { valor: "BORRADOR_PUBLICADO", tipo: "PROYECTO", texto: "Borrador publicado" },
+  { valor: "BORRADOR_DESCARTADO", tipo: "PROYECTO", texto: "Borrador descartado" },
   { valor: "PROYECTO_A_PAPELERA", tipo: "PROYECTO", texto: "Proyecto enviado a la papelera" },
   { valor: "PROYECTO_RESTAURADO", tipo: "PROYECTO", texto: "Proyecto restaurado" },
   { valor: "PROYECTO_ELIMINADO", tipo: "PROYECTO", texto: "Proyecto borrado para siempre" },

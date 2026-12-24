@@ -12,6 +12,13 @@ export interface Proyecto {
   s3VideoKey?: string | null
   // Solo en la papelera
   eliminadoEn?: string | null
+  // Solo en el panel: cambios guardados que los visitantes todavía no ven
+  borrador?: Borrador | null
+}
+
+export interface Borrador extends CreateProyectoDto {
+  autor: string
+  guardadoEn: string
 }
 
 export interface CreateProyectoDto {
@@ -250,6 +257,23 @@ export async function getProyectosAdmin(): Promise<Proyecto[]> {
 
 export async function createProyecto(proyecto: CreateProyectoDto): Promise<Proyecto> {
   return (await peticionAdmin("/proyectos/admin", json("POST", proyecto))).json()
+}
+
+// Proyecto nuevo que nadie ve hasta publicar su borrador
+export async function crearBorrador(proyecto: CreateProyectoDto): Promise<Proyecto> {
+  return (await peticionAdmin("/proyectos/admin?borrador=true", json("POST", proyecto))).json()
+}
+
+export async function guardarBorrador(idProyecto: number, proyecto: CreateProyectoDto): Promise<Proyecto> {
+  return (await peticionAdmin(`/proyectos/admin/${idProyecto}/borrador`, json("PUT", proyecto))).json()
+}
+
+export async function publicarBorrador(idProyecto: number): Promise<void> {
+  await peticionAdmin(`/proyectos/admin/${idProyecto}/borrador/publicar`, { method: "POST" })
+}
+
+export async function descartarBorrador(idProyecto: number): Promise<void> {
+  await peticionAdmin(`/proyectos/admin/${idProyecto}/borrador`, { method: "DELETE" })
 }
 
 export async function updateProyecto(idProyecto: number, proyecto: CreateProyectoDto): Promise<Proyecto> {

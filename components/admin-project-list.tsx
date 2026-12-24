@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { BorradorPendiente } from "@/components/borrador-pendiente"
 import { Pencil, Trash2, VideoOff } from "lucide-react"
 import type { Proyecto } from "@/lib/api"
 
@@ -21,9 +22,19 @@ interface AdminProjectListProps {
   onEdit: (proyecto: Proyecto) => void
   onDelete: (id: number) => Promise<void>
   onDeleteVideo: (id: number) => Promise<void>
+  onPublicarBorrador: (id: number) => Promise<void>
+  onDescartarBorrador: (id: number) => Promise<void>
 }
 
-export function AdminProjectList({ proyectos, puedeEliminar, onEdit, onDelete, onDeleteVideo }: AdminProjectListProps) {
+export function AdminProjectList({
+  proyectos,
+  puedeEliminar,
+  onEdit,
+  onDelete,
+  onDeleteVideo,
+  onPublicarBorrador,
+  onDescartarBorrador,
+}: AdminProjectListProps) {
   const [deleteId, setDeleteId] = useState<number | null>(null)
   const [deleteVideoId, setDeleteVideoId] = useState<number | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -73,6 +84,14 @@ export function AdminProjectList({ proyectos, puedeEliminar, onEdit, onDelete, o
               >
                 {proyecto.url}
               </a>
+              {proyecto.borrador && (
+                <BorradorPendiente
+                  proyecto={proyecto}
+                  borrador={proyecto.borrador}
+                  onPublicar={onPublicarBorrador}
+                  onDescartar={onDescartarBorrador}
+                />
+              )}
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => onEdit(proyecto)}>
                   <Pencil className="h-4 w-4" />

@@ -6,30 +6,38 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { guardadoPor } from "@/components/borrador-pendiente"
 import { VideoDisplay } from "@/components/VideoDisplay"
 import { Loader2, Upload, X } from "lucide-react"
 import type { Proyecto, CreateProyectoDto } from "@/lib/api"
 
 interface AdminProjectFormProps {
   proyecto?: Proyecto
-  onSubmit: (data: CreateProyectoDto & { videoFile?: File | null }) => Promise<void>
+  onSubmit: (data: CreateProyectoDto & { videoFile?: File | null }, borrador: boolean) => Promise<void>
   onCancel?: () => void
 }
 
 export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectFormProps) {
   const [loading, setLoading] = useState(false)
+  // Si hay un borrador, se sigue editando desde ahí
+  const inicial = proyecto?.borrador ?? proyecto
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [formData, setFormData] = useState<CreateProyectoDto>({
-    nombreProyecto: proyecto?.nombreProyecto || "",
-    descripcionProyecto: proyecto?.descripcionProyecto || "",
-    urlImagen: proyecto?.urlImagen || "",
-    url: proyecto?.url || "",
-    disponibleProyecto: proyecto?.disponibleProyecto !== undefined ? proyecto.disponibleProyecto : true,
+    nombreProyecto: inicial?.nombreProyecto || "",
+    descripcionProyecto: inicial?.descripcionProyecto || "",
+    urlImagen: inicial?.urlImagen || "",
+    url: inicial?.url || "",
+    disponibleProyecto: inicial?.disponibleProyecto ?? true,
   })
   const [imageUrlError, setImageUrlError] = useState("")
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // El video no espera: se publica al subirlo. En un proyecto oculto nadie lo ve todavía.
+  const videoImpideBorrador = !!videoFile && !!proyecto && proyecto.disponibleProyecto !== false
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const boton = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+    const borrador = boton?.value === "borrador"
 
     if (formData.urlImagen.startsWith("data:")) {
       setImageUrlError("Por favor ingresa una URL HTTP/HTTPS válida, no datos base64")
@@ -43,7 +51,7 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
       await onSubmit({
         ...formData,
         videoFile: videoFile,
-      })
+      }, borrador)
     } finally {
       setLoading(false)
     }
@@ -76,6 +84,14 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
 
   return (
         <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+          {proyecto?.borrador && (
+            <div className="rounded-md border border-primary/50 p-4">
+              <p className="font-medium text-primary">Estás editando un borrador</p>
+              <p className="mt-1 text-sm text-muted-foreground">Los visitantes no ven estos cambios.</p>
+              <p className="mt-1 text-sm text-muted-foreground wrap-anywhere">{guardadoPor(proyecto.borrador)}</p>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="nombreProyecto">Título</Label>
             <Input
@@ -205,18 +221,26 @@ export function AdminProjectForm({ proyecto, onSubmit, onCancel }: AdminProjectF
             </p>
           </div>
 
-          <div className="flex gap-3 pt-4">
-            <Button type="submit" disabled={loading} className="flex-1">
+          {videoImpideBorrador && (
+            <p role="status" className="text-sm text-muted-foreground">
+              Un video se publica al momento, así que no se puede guardar en un borrador. Quítalo para guardar el borrador.
+            </p>
+          )}
+          <div className="flex flex-col gap-3 pt-4 sm:flex-row">
+            <Button type="submit" disabled={loading} className="sm:flex-1">
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                   Guardando...
                 </>
               ) : proyecto ? (
-                "Guardar cambios"
+                "Publicar cambios"
               ) : (
                 "Crear proyecto"
               )}
+            </Button>
+            <Button type="submit" value="borrador" variant="outline" disabled={loading || videoImpideBorrador}>
+              Guardar borrador
             </Button>
             {onCancel && (
               <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>

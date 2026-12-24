@@ -17,6 +17,10 @@ import {
   actualizarCopia,
   getProyectosAdmin,
   createProyecto,
+  crearBorrador,
+  descartarBorrador,
+  guardarBorrador,
+  publicarBorrador,
   updateProyecto,
   uploadVideoToProyecto,
   deleteVideoFromProyecto,
@@ -111,13 +115,27 @@ export default function AdminPage() {
     }
   }
 
-  const handleCreate = (data: CreateProyectoDto & { videoFile?: File | null }) =>
-    guardar(data, createProyecto, "Proyecto creado correctamente")
+  const handleCreate = (data: CreateProyectoDto & { videoFile?: File | null }, borrador: boolean) =>
+    borrador
+      ? guardar(data, crearBorrador, "Borrador guardado. Nadie lo ve hasta que lo publiques.")
+      : guardar(data, createProyecto, "Proyecto creado correctamente")
 
-  const handleUpdate = async (data: CreateProyectoDto & { videoFile?: File | null }) => {
+  const handleUpdate = async (data: CreateProyectoDto & { videoFile?: File | null }, borrador: boolean) => {
     if (!editingProyecto) return
     const id = editingProyecto.idProyecto
-    await guardar(data, (datos) => updateProyecto(id, datos), "Proyecto actualizado correctamente")
+    await (borrador
+      ? guardar(data, (datos) => guardarBorrador(id, datos), "Borrador guardado. Los visitantes no ven estos cambios todavía.")
+      : guardar(data, (datos) => updateProyecto(id, datos), "Cambios publicados"))
+  }
+
+  const conBorrador = async (accion: () => Promise<void>, exito: string) => {
+    try {
+      await accion()
+      toast({ title: "Éxito", description: exito })
+      trasCambio()
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message, variant: "destructive" })
+    }
   }
 
   const handleDelete = async (id: number) => {
@@ -245,6 +263,8 @@ export default function AdminPage() {
             onEdit={setEditingProyecto}
             onDelete={handleDelete}
             onDeleteVideo={handleDeleteVideo}
+            onPublicarBorrador={(id) => conBorrador(() => publicarBorrador(id), "Borrador publicado")}
+            onDescartarBorrador={(id) => conBorrador(() => descartarBorrador(id), "Borrador descartado")}
           />
         )}
       </main>
