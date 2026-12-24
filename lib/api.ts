@@ -46,6 +46,20 @@ export interface Entrada {
   cambios: { campo: string; antes: string | null; despues: string | null }[]
 }
 
+export interface FiltroHistorial {
+  tipo?: TipoHistorial
+  accion: string
+  texto: string
+  // Días en formato AAAA-MM-DD, ambos incluidos; vacío es sin límite
+  desde: string
+  hasta: string
+}
+
+function inicioDelDia(dia: string, masDias = 0): string {
+  const [anio, mes, numero] = dia.split("-").map(Number)
+  return new Date(anio, mes - 1, numero + masDias).toISOString()
+}
+
 // La contraseña es correcta: falta el código que llegó al correo
 export interface Desafio {
   desafio: string
@@ -181,11 +195,16 @@ export async function eliminarUsuario(idUsuario: number): Promise<void> {
 
 // De lo más reciente a lo más antiguo; con antesDe sigue desde la última entrada recibida
 export async function getHistorial(
-  tipo?: TipoHistorial,
+  filtro: FiltroHistorial,
   antesDe?: number,
 ): Promise<{ entradas: Entrada[]; hayMas: boolean }> {
   const filtros = new URLSearchParams()
-  if (tipo) filtros.set("tipo", tipo)
+  if (filtro.tipo) filtros.set("tipo", filtro.tipo)
+  if (filtro.accion) filtros.set("accion", filtro.accion)
+  if (filtro.texto.trim()) filtros.set("texto", filtro.texto.trim())
+  // Los días son los de quien mira: el backend recibe el momento exacto en que empiezan y terminan
+  if (filtro.desde) filtros.set("desde", inicioDelDia(filtro.desde))
+  if (filtro.hasta) filtros.set("hasta", inicioDelDia(filtro.hasta, 1))
   if (antesDe) filtros.set("antesDe", String(antesDe))
   return (await peticionAdmin(`/admin/historial?${filtros}`)).json()
 }
