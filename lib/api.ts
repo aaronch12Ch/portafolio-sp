@@ -120,8 +120,13 @@ export async function reenviarCodigo(desafio: string): Promise<Desafio> {
   return (await peticion("/auth/login/reenviar", json("POST", { desafio }))).json()
 }
 
-// Confirma el correo con la invitación recibida y guarda la contraseña elegida
-export async function activarCuenta(invitacion: string, contrasena: string): Promise<void> {
+// Responde igual exista o no la cuenta: el enlace solo llega al correo
+export async function pedirRecuperacion(correo: string): Promise<void> {
+  await peticion("/auth/recuperar", json("POST", { correo }))
+}
+
+// Guarda la contraseña elegida con el enlace de una invitación o de una recuperación
+export async function elegirContrasena(invitacion: string, contrasena: string): Promise<void> {
   await peticion("/auth/activar", json("POST", { invitacion, contrasena }))
 }
 

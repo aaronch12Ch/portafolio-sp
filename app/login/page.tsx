@@ -117,6 +117,7 @@ export default function LoginPage() {
                     </span>
                   </Button>
                 </div>
+                <Link href="/recuperar" className="enlace inline-block text-sm">¿Olvidaste tu contraseña?</Link>
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? (
