@@ -6,6 +6,7 @@ import { Nombre3D } from "@/components/nombre-3d"
 import { BotonMovimiento } from "@/components/boton-movimiento"
 import { Cinta, Ola, PalabraRotativa, TextoEncendido, Titular } from "@/components/textos-animados"
 import { Trabajo } from "@/components/trabajo"
+import { getProyectosGuardados } from "@/lib/api"
 import { TECNOLOGIAS } from "@/lib/tecnologias"
 import { Button } from "@/components/ui/button"
 
@@ -39,7 +40,9 @@ const colaboracion = [
   },
 ]
 
-export default function HomePage() {
+export default async function HomePage() {
+  const guardados = await getProyectosGuardados()
+
   return (
     <>
       <AutoLogout />
@@ -97,7 +100,7 @@ export default function HomePage() {
 
         <Cinta textos={Object.values(TECNOLOGIAS).flat()} />
 
-        <Trabajo />
+        <Trabajo guardados={guardados} />
 
         <section id="equipo" className="contenedor py-20 lg:py-28">
           <div className="mx-auto max-w-3xl text-center">

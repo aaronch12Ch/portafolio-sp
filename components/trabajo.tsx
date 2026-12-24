@@ -13,9 +13,9 @@ function dondeSeUso(tecnologia: string, proyectos: Proyecto[]): string[] {
   return proyectos.filter((p) => patron.test(p.descripcionProyecto)).map((p) => p.nombreProyecto.trim())
 }
 
-export function Trabajo() {
-  const [proyectos, setProyectos] = useState<Proyecto[]>([])
-  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando")
+export function Trabajo({ guardados }: { guardados: Proyecto[] | null }) {
+  const [proyectos, setProyectos] = useState<Proyecto[]>(guardados ?? [])
+  const [estado, setEstado] = useState<"cargando" | "listo" | "error">(guardados ? "listo" : "cargando")
 
   const cargar = () =>
     getProyectosPublicos().then(
@@ -23,9 +23,11 @@ export function Trabajo() {
         setProyectos(lista)
         setEstado("listo")
       },
-      () => setEstado("error"),
+      // Si ya se ven los guardados, no hace falta avisar
+      () => setEstado((actual) => (actual === "listo" ? actual : "error")),
     )
 
+  // También con guardados: trae los últimos cambios y despierta al backend
   useEffect(() => {
     cargar()
   }, [])

@@ -100,8 +100,19 @@ function json(method: string, datos: unknown): RequestInit {
   }
 }
 
-export async function getProyectosPublicos(): Promise<Proyecto[]> {
-  return (await peticion("/proyectos/todos")).json()
+export async function getProyectosPublicos(init?: RequestInit): Promise<Proyecto[]> {
+  return (await peticion("/proyectos/todos", init)).json()
+}
+
+// Para el servidor de la web: usa la copia guardada aunque el backend esté dormido, y pasados
+// 5 minutos la renueva sin hacer esperar a nadie. Solo si no hay copia espera al backend, y poco:
+// con null, el navegador carga los proyectos por su cuenta.
+export async function getProyectosGuardados(): Promise<Proyecto[] | null> {
+  try {
+    return await getProyectosPublicos({ next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) })
+  } catch {
+    return null
+  }
 }
 
 // Primer paso del login. Se llama desde el navegador para que el backend vea la IP real del visitante:
