@@ -28,6 +28,22 @@ export interface Usuario {
   correoVerificado: boolean
 }
 
+export type TipoHistorial = "PROYECTO" | "USUARIO"
+
+// Una entrada del historial. Los correos solo los recibe el administrador.
+export interface Entrada {
+  id: number
+  fecha: string
+  accion: string
+  tipo: TipoHistorial
+  objetoNombre: string
+  objetoCorreo: string | null
+  autorNombre: string
+  autorCorreo: string | null
+  autorRol: string
+  cambios: { campo: string; antes: string | null; despues: string | null }[]
+}
+
 // La contraseña es correcta: falta el código que llegó al correo
 export interface Desafio {
   desafio: string
@@ -159,6 +175,17 @@ export async function cambiarRol(idUsuario: number, rol: Rol): Promise<void> {
 
 export async function eliminarUsuario(idUsuario: number): Promise<void> {
   await peticionAdmin(`/admin/usuarios/${idUsuario}`, { method: "DELETE" })
+}
+
+// De lo más reciente a lo más antiguo; con antesDe sigue desde la última entrada recibida
+export async function getHistorial(
+  tipo?: TipoHistorial,
+  antesDe?: number,
+): Promise<{ entradas: Entrada[]; hayMas: boolean }> {
+  const filtros = new URLSearchParams()
+  if (tipo) filtros.set("tipo", tipo)
+  if (antesDe) filtros.set("antesDe", String(antesDe))
+  return (await peticionAdmin(`/admin/historial?${filtros}`)).json()
 }
 
 // Pide un token nuevo para la misma sesión. El backend vuelve a comprobar la cuenta.

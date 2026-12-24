@@ -17,13 +17,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/hooks/use-toast"
 import { cambiarRol, eliminarUsuario, getUsuarios, invitarUsuario, reenviarInvitacion, type Usuario } from "@/lib/api"
-import { getUser, type Rol } from "@/lib/auth"
+import { getUser, NOMBRE_ROL, type Rol } from "@/lib/auth"
 import { Loader2, Mail, Trash2 } from "lucide-react"
 
-const ROLES: Record<Rol, { nombre: string; puede: string }> = {
-  TRABAJADOR: { nombre: "Trabajador", puede: "Solo modifica proyectos que ya existen." },
-  JEFE: { nombre: "Jefe", puede: "Crea y modifica proyectos, y agrega trabajadores." },
-  ADMIN: { nombre: "Administrador", puede: "Todo: proyectos, usuarios y permisos." },
+const PUEDE: Record<Rol, string> = {
+  TRABAJADOR: "Solo modifica proyectos que ya existen.",
+  JEFE: "Crea y modifica proyectos, y agrega trabajadores.",
+  ADMIN: "Todo: proyectos, usuarios y permisos.",
 }
 
 interface AdminUsuariosProps {
@@ -135,14 +135,14 @@ export function AdminUsuarios({ rol, agrega }: AdminUsuariosProps) {
                     className="mt-1 h-4 w-4 shrink-0 accent-primary"
                   />
                   <span>
-                    <span className="block font-medium">{ROLES[r].nombre}</span>
-                    <span className="block text-sm text-muted-foreground">{ROLES[r].puede}</span>
+                    <span className="block font-medium">{NOMBRE_ROL[r]}</span>
+                    <span className="block text-sm text-muted-foreground">{PUEDE[r]}</span>
                   </span>
                 </label>
               ))}
             </fieldset>
           ) : (
-            <p className="text-sm text-muted-foreground">{ROLES.TRABAJADOR.puede}</p>
+            <p className="text-sm text-muted-foreground">{PUEDE.TRABAJADOR}</p>
           )}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <Button type="submit" disabled={ocupado}>
@@ -180,17 +180,17 @@ export function AdminUsuarios({ rol, agrega }: AdminUsuariosProps) {
                           const elegido = e.target.value as Rol
                           aplicar(
                             () => cambiarRol(u.idUsuario, elegido),
-                            `${u.nombreUsuario} ahora es ${ROLES[elegido].nombre.toLowerCase()}.`,
+                            `${u.nombreUsuario} ahora es ${NOMBRE_ROL[elegido].toLowerCase()}.`,
                           )
                         }}
                         className="h-9 rounded-md border bg-card px-3 text-sm"
                       >
                         {/* Cuentas antiguas sin acceso al panel */}
-                        {!ROLES[u.rol] && <option value={u.rol}>Sin acceso</option>}
-                        {agrega.map((r) => <option key={r} value={r}>{ROLES[r].nombre}</option>)}
+                        {!NOMBRE_ROL[u.rol] && <option value={u.rol}>Sin acceso</option>}
+                        {agrega.map((r) => <option key={r} value={r}>{NOMBRE_ROL[r]}</option>)}
                       </select>
                     ) : (
-                      <span className="text-sm">{ROLES[u.rol]?.nombre}</span>
+                      <span className="text-sm">{NOMBRE_ROL[u.rol]}</span>
                     )}
                     {!u.correoVerificado && (
                       <Button

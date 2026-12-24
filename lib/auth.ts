@@ -80,11 +80,17 @@ export function renovacionesRestantes(): number {
 
 export type Rol = "ADMIN" | "JEFE" | "TRABAJADOR"
 
+export const NOMBRE_ROL: Record<Rol, string> = {
+  TRABAJADOR: "Trabajador",
+  JEFE: "Jefe",
+  ADMIN: "Administrador",
+}
+
 // Lo que el panel muestra a cada quien. El backend aplica las mismas reglas.
-const PERMISOS: Record<Rol, { crear: boolean; eliminar: boolean; agrega: Rol[] }> = {
-  ADMIN: { crear: true, eliminar: true, agrega: ["TRABAJADOR", "JEFE", "ADMIN"] },
-  JEFE: { crear: true, eliminar: false, agrega: ["TRABAJADOR"] },
-  TRABAJADOR: { crear: false, eliminar: false, agrega: [] },
+const PERMISOS: Record<Rol, { crear: boolean; eliminar: boolean; historial: boolean; agrega: Rol[] }> = {
+  ADMIN: { crear: true, eliminar: true, historial: true, agrega: ["TRABAJADOR", "JEFE", "ADMIN"] },
+  JEFE: { crear: true, eliminar: false, historial: true, agrega: ["TRABAJADOR"] },
+  TRABAJADOR: { crear: false, eliminar: false, historial: false, agrega: [] },
 }
 
 // Devuelve null si la cuenta no tiene acceso al panel
